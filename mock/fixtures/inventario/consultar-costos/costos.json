@@ -1,0 +1,115 @@
+{
+  "_nota": "Costos FICTICIOS con la FORMA real de getCostosArticulos. Las fechas vienen a propósito en UTC con hora, como otras consultas de costo del ERP.",
+  "costos": [
+    {
+      "IDArticulo": "ART-0001",
+      "descripcion": "Perno Ejemplo hexagonal 10 mm",
+      "costoVigente": 350,
+      "precioUltimaCompra": 340,
+      "fechaUltimaCompra": "2026-09-12T00:00:00.000Z",
+      "tipoDocCompra": "FACE",
+      "folioCompra": 5101,
+      "tipoDocRef": "OC",
+      "folioDocRef": 301
+    },
+    {
+      "IDArticulo": "ART-0002",
+      "descripcion": "Tuerca Ejemplo hexagonal 10 mm",
+      "costoVigente": 120,
+      "precioUltimaCompra": 118.5,
+      "fechaUltimaCompra": "2026-08-30T00:00:00.000Z",
+      "tipoDocCompra": "FACE",
+      "folioCompra": 5088,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0003",
+      "descripcion": "Golilla Ejemplo plana 10 mm",
+      "costoVigente": 60,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0004",
+      "descripcion": "Perno Ejemplo coche 8 mm",
+      "costoVigente": 280,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0005",
+      "descripcion": "Tornillo Ejemplo autorroscante 6 mm",
+      "costoVigente": 90,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0006",
+      "descripcion": "Tarugo Ejemplo nylon 8 mm",
+      "costoVigente": 40,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0007",
+      "descripcion": "Cinta Ejemplo aisladora 20 m",
+      "costoVigente": 980,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0008",
+      "descripcion": "Silicona Ejemplo transparente 280 ml",
+      "costoVigente": 2400,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    },
+    {
+      "IDArticulo": "ART-0009",
+      "descripcion": "Cable Ejemplo eléctrico 2,5 mm²",
+      "costoVigente": 450,
+      "precioUltimaCompra": 455,
+      "fechaUltimaCompra": "2026-09-03",
+      "tipoDocCompra": "FACE",
+      "folioCompra": "5072",
+      "tipoDocRef": "OC",
+      "folioDocRef": "298"
+    },
+    {
+      "IDArticulo": "ART-0010",
+      "descripcion": "Brocha Ejemplo 2 pulgadas",
+      "costoVigente": 1300,
+      "precioUltimaCompra": null,
+      "fechaUltimaCompra": null,
+      "tipoDocCompra": null,
+      "folioCompra": null,
+      "tipoDocRef": null,
+      "folioDocRef": null
+    }
+  ]
+}

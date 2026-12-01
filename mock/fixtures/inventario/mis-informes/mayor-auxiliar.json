@@ -1,0 +1,71 @@
+{
+ "_nota": "Informe ficticio de Mis Informes. `columnas` y `grupos` son los encabezados del Excel (no datos).",
+ "titulo": "Mayor Auxiliar de Inventario (ficticio)",
+ "grupos": [
+  null,
+  null,
+  "Cantidades",
+  null,
+  null,
+  null,
+  "Valores",
+  null,
+  null,
+  null,
+  null
+ ],
+ "columnas": [
+  "Código",
+  "Descripción",
+  "Saldo Anterior",
+  "Entrada",
+  "Salida",
+  "Saldo",
+  "Saldo Anterior",
+  "Entrada",
+  "Salida",
+  "Saldo",
+  "Costo Unitario"
+ ],
+ "datos": [
+  [
+   "ART-0001",
+   "Perno Ejemplo hexagonal 10 mm",
+   100,
+   50,
+   30,
+   120,
+   35000,
+   17500,
+   10500,
+   42000,
+   350
+  ],
+  [
+   "ART-0002",
+   "Tuerca Ejemplo hexagonal 10 mm",
+   160,
+   0,
+   40,
+   120,
+   19200,
+   0,
+   4800,
+   14400,
+   120
+  ],
+  [
+   "ART-0004",
+   "Perno Ejemplo coche 8 mm",
+   35,
+   20,
+   10,
+   45,
+   9800,
+   5600,
+   2800,
+   12600,
+   280
+  ]
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "_nota": "Informe ficticio de Mis Informes. `columnas` y `grupos` son los encabezados del Excel (no datos).",
+ "titulo": "Informe de Documentos (ficticio)",
+ "columnas": [
+  "Código",
+  "Descripción",
+  "Fecha",
+  "Documento",
+  "Folio",
+  "Bodega",
+  "Cantidad",
+  "Costo",
+  "Total"
+ ],
+ "datos": [
+  [
+   "ART-0001",
+   "Perno Ejemplo hexagonal 10 mm",
+   "2026-09-03",
+   "PARTE DE ENTRADA",
+   1001,
+   "Bodega Central Ejemplo",
+   50,
+   350,
+   17500
+  ],
+  [
+   "ART-0001",
+   "Perno Ejemplo hexagonal 10 mm",
+   "2026-09-10",
+   "GUIA DE DESPACHO",
+   2001,
+   "Bodega Central Ejemplo",
+   -30,
+   350,
+   -10500
+  ],
+  [
+   "ART-0002",
+   "Tuerca Ejemplo hexagonal 10 mm",
+   "2026-09-12",
+   "GUIA DE DESPACHO",
+   2002,
+   "Bodega Norte Ejemplo",
+   -40,
+   120,
+   -4800
+  ]
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "_nota": "Líneas FICTICIAS de OC pendientes de recepción con la FORMA real de getOCsPendientesRecepcionForInventory. Proveedores ficticios con 'Ejemplo' en el nombre.",
+  "lineas": [
+    { "IDArticulo": "ART-0001", "fechaRecepcionEsperada": "2026-10-15T00:00:00.000Z", "serie": "OC", "numeroOC": 301, "rutProveedor": "66.666.666-6", "nombreProveedor": "Importadora Ejemplo Austral Ltda.", "nombreArticulo": "Perno Ejemplo hexagonal 10 mm", "unidadMedida": "UN", "cantidadOrdenada": 200, "cantidadRecibida": 120, "cantidadDevuelta": 0, "saldoPorRecibir": 80 },
+    { "IDArticulo": "ART-0001", "fechaRecepcionEsperada": "2026-11-05", "serie": "OC", "numeroOC": "315", "rutProveedor": "77.777.777-7", "nombreProveedor": "Aceros Ejemplo del Norte SpA", "nombreArticulo": "Perno Ejemplo hexagonal 10 mm", "unidadMedida": "UN", "cantidadOrdenada": 50, "cantidadRecibida": 0, "cantidadDevuelta": 0, "saldoPorRecibir": 50 },
+    { "IDArticulo": "ART-0004", "fechaRecepcionEsperada": "2026-09-20T00:00:00.000Z", "serie": "OC", "numeroOC": 290, "rutProveedor": "66.666.666-6", "nombreProveedor": "Importadora Ejemplo Austral Ltda.", "nombreArticulo": "Perno Ejemplo coche 8 mm", "unidadMedida": "UN", "cantidadOrdenada": 30, "cantidadRecibida": 30, "cantidadDevuelta": 0, "saldoPorRecibir": 0 }
+  ]
+}

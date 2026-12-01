@@ -1,0 +1,14 @@
+{
+ "_nota": "Informe ficticio de Mis Informes. Solo encabezados: las filas se arman en mock/informes.ts desde el catálogo (buscar-productos/catalogo.json) y los costos (consultar-costos/costos.json), para que calcen con las demás consultas.",
+ "titulo": "Informe de Inventario (ficticio)",
+ "columnas": [
+  "Código",
+  "Descripción",
+  "Bodega",
+  "Unidad",
+  "Stock",
+  "Costo Unitario",
+  "Valorización"
+ ],
+ "datos": []
+}

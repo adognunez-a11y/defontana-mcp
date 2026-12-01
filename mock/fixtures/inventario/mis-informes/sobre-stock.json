@@ -1,0 +1,20 @@
+{
+ "_nota": "Informe ficticio de Mis Informes. `columnas` y `grupos` son los encabezados del Excel (no datos).",
+ "titulo": "Informe de Sobre Stock (ficticio)",
+ "columnas": [
+  "Código",
+  "Descripción",
+  "Stock",
+  "Consumo Promedio",
+  "Meses de Stock"
+ ],
+ "datos": [
+  [
+   "ART-0003",
+   "Golilla Ejemplo plana 10 mm",
+   450,
+   18,
+   25
+  ]
+ ]
+}

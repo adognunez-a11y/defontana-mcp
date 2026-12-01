@@ -1,0 +1,29 @@
+# Credenciales y sesión: nunca al repo
+.env
+.env.*
+!.env.example
+auth.json
+*storage*state*.json
+.auth/
+# Datos y exportes reales
+datos/
+*.xls
+*.xlsx
+*.csv
+!tests/fixtures/**
+# Entorno
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
+playwright-report/
+test-results/
+# Build y herramientas (defontana-mcp)
+dist/
+coverage/
+*.tsbuildinfo
+# Trazas, descargas y sesión del navegador: nunca al repo
+trazas/
+descargas/
+sesion*.json
+*.trace.zip

@@ -1,0 +1,118 @@
+{
+  "_nota": "Plan de cuentas y asientos FICTICIOS de Comercial Ejemplo SpA (11.111.111-1), escritos a mano. Códigos y montos inventados. Cada asiento cuadra (debe = haber), así que el balance de cualquier período también cuadra.",
+  "grupos": [
+    { "codigo": "1", "nombre": "Activo" },
+    { "codigo": "11", "nombre": "Activo circulante" },
+    { "codigo": "12", "nombre": "Activo fijo" },
+    { "codigo": "2", "nombre": "Pasivo" },
+    { "codigo": "21", "nombre": "Pasivo circulante" },
+    { "codigo": "3", "nombre": "Patrimonio" },
+    { "codigo": "31", "nombre": "Capital" },
+    { "codigo": "4", "nombre": "Ingresos" },
+    { "codigo": "41", "nombre": "Ingresos de explotación" },
+    { "codigo": "5", "nombre": "Gastos" },
+    { "codigo": "51", "nombre": "Costos de explotación" },
+    { "codigo": "52", "nombre": "Gastos de administración" }
+  ],
+  "cuentas": [
+    { "codigo": "1101", "nombre": "Caja Ejemplo" },
+    { "codigo": "1102", "nombre": "Banco Ejemplo" },
+    { "codigo": "1103", "nombre": "Clientes Ejemplo" },
+    { "codigo": "1104", "nombre": "IVA Crédito Fiscal Ejemplo" },
+    { "codigo": "1105", "nombre": "Mercaderías Ejemplo" },
+    { "codigo": "1201", "nombre": "Muebles Ejemplo" },
+    { "codigo": "2101", "nombre": "Proveedores Ejemplo" },
+    { "codigo": "2102", "nombre": "IVA Débito Fiscal Ejemplo" },
+    { "codigo": "2103", "nombre": "Remuneraciones por pagar Ejemplo" },
+    { "codigo": "3101", "nombre": "Capital pagado Ejemplo" },
+    { "codigo": "4101", "nombre": "Ventas Ejemplo" },
+    { "codigo": "5101", "nombre": "Costo de ventas Ejemplo" },
+    { "codigo": "5201", "nombre": "Sueldos Ejemplo" },
+    { "codigo": "5202", "nombre": "Arriendo Ejemplo" }
+  ],
+  "asientos": [
+    {
+      "fecha": "2026-01-02",
+      "glosa": "Aporte de capital (ejemplo)",
+      "lineas": [
+        { "cuenta": "1102", "debe": 10000000, "haber": 0 },
+        { "cuenta": "3101", "debe": 0, "haber": 10000000 }
+      ]
+    },
+    {
+      "fecha": "2026-01-15",
+      "glosa": "Compra de muebles (ejemplo)",
+      "lineas": [
+        { "cuenta": "1201", "debe": 1500000, "haber": 0 },
+        { "cuenta": "1104", "debe": 285000, "haber": 0 },
+        { "cuenta": "2101", "debe": 0, "haber": 1785000 }
+      ]
+    },
+    {
+      "fecha": "2026-03-10",
+      "glosa": "Compra de mercaderías (ejemplo)",
+      "lineas": [
+        { "cuenta": "1105", "debe": 4000000, "haber": 0 },
+        { "cuenta": "1104", "debe": 760000, "haber": 0 },
+        { "cuenta": "2101", "debe": 0, "haber": 4760000 }
+      ]
+    },
+    {
+      "fecha": "2026-06-20",
+      "glosa": "Pago a proveedores (ejemplo)",
+      "lineas": [
+        { "cuenta": "2101", "debe": 3000000, "haber": 0 },
+        { "cuenta": "1102", "debe": 0, "haber": 3000000 }
+      ]
+    },
+    {
+      "fecha": "2026-09-05",
+      "glosa": "Venta (ejemplo)",
+      "lineas": [
+        { "cuenta": "1103", "debe": 5950000, "haber": 0 },
+        { "cuenta": "4101", "debe": 0, "haber": 5000000 },
+        { "cuenta": "2102", "debe": 0, "haber": 950000 }
+      ]
+    },
+    {
+      "fecha": "2026-09-05",
+      "glosa": "Costo de la venta (ejemplo)",
+      "lineas": [
+        { "cuenta": "5101", "debe": 2500000, "haber": 0 },
+        { "cuenta": "1105", "debe": 0, "haber": 2500000 }
+      ]
+    },
+    {
+      "fecha": "2026-09-15",
+      "glosa": "Cobro a clientes (ejemplo)",
+      "lineas": [
+        { "cuenta": "1102", "debe": 3570000, "haber": 0 },
+        { "cuenta": "1103", "debe": 0, "haber": 3570000 }
+      ]
+    },
+    {
+      "fecha": "2026-09-28",
+      "glosa": "Sueldos del mes (ejemplo)",
+      "lineas": [
+        { "cuenta": "5201", "debe": 1200000, "haber": 0 },
+        { "cuenta": "2103", "debe": 0, "haber": 1200000 }
+      ]
+    },
+    {
+      "fecha": "2026-09-30",
+      "glosa": "Arriendo del mes (ejemplo)",
+      "lineas": [
+        { "cuenta": "5202", "debe": 400000, "haber": 0 },
+        { "cuenta": "1102", "debe": 0, "haber": 400000 }
+      ]
+    },
+    {
+      "fecha": "2026-09-30",
+      "glosa": "Fondo fijo de caja (ejemplo)",
+      "lineas": [
+        { "cuenta": "1101", "debe": 200000, "haber": 0 },
+        { "cuenta": "1102", "debe": 0, "haber": 200000 }
+      ]
+    }
+  ]
+}

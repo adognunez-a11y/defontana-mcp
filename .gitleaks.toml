@@ -1,0 +1,15 @@
+# Configuración de gitleaks: las reglas por defecto más una excepción acotada.
+# Los tests de redacción usan valores FALSOS a propósito (un JWT de ejemplo, "tok_SECRETO_42",
+# "ghp_valorSecretoFalso123") para comprobar que el producto los oculta. Solo esos dos archivos
+# están exceptuados; cualquier otro hallazgo sigue fallando el CI.
+title = "defontana-mcp"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores falsos de los tests de redacción y de instalación"
+paths = [
+  '''^test/unit/redaccion\.test\.ts$''',
+  '''^test/cli/instalar\.test\.ts$''',
+]

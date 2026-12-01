@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: lint, build y tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    # La suite completa tarda ~10 min en un portátil con 2 procesos; en el runner gratuito, más.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run lint
+
+      - run: npm run build
+
+      - run: npm test
+
+  secretos:
+    name: secret scanning (gitleaks + grep propio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # No es redundante: gitleaks no mira nombres de archivo (.env, auth.json, storageState
+      # versionados) y este es el mismo chequeo que corre `npm run secretos` y el hook de
+      # pre-commit. --sin-gitleaks porque gitleaks ya corrió en el paso anterior. Sin npm ci:
+      # el script no tiene dependencias.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: grep de secretos (scripts/secretos.mjs)
+        run: |
+          node scripts/secretos.mjs --sin-gitleaks
+          node scripts/secretos.mjs --sin-gitleaks --historial

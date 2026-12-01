@@ -1,0 +1,21 @@
+{
+  "_nota": "Catálogo y stock FICTICIOS de Comercial Ejemplo SpA (11.111.111-1), escritos a mano con la FORMA real de getArticulos y getStockBodegasArticulos (docs/ficha-inventario.md). Ningún valor viene de una cuenta real. Lo usan inventario_buscar_productos e inventario_consultar_stock. Como en el ERP real, las APIs de stock solo ven las bodegas disponibles para la venta: BOD-PRO (producción) solo aparece en el informe Inventario.",
+  "tamanoPagina": 4,
+  "bodegas": [
+    { "code": "BOD-CEN", "name": "Bodega Central Ejemplo", "disponibleVta": true },
+    { "code": "BOD-NOR", "name": "Bodega Norte Ejemplo", "disponibleVta": true },
+    { "code": "BOD-PRO", "name": "Bodega Producción Ejemplo", "disponibleVta": false }
+  ],
+  "articulos": [
+    { "IDArticulo": "ART-0001", "Descripcion": "Perno Ejemplo hexagonal 10 mm", "UniMed": "UN", "PrecioVenta": 590, "stock": { "BOD-CEN": 100, "BOD-NOR": 20 } },
+    { "IDArticulo": "ART-0002", "Descripcion": "Tuerca Ejemplo hexagonal 10 mm", "UniMed": "UN", "PrecioVenta": 210, "stock": { "BOD-CEN": 80, "BOD-NOR": 40 } },
+    { "IDArticulo": "ART-0003", "Descripcion": "Golilla Ejemplo plana 10 mm", "UniMed": "UN", "PrecioVenta": 100, "stock": { "BOD-CEN": 300, "BOD-NOR": 150, "BOD-PRO": 60 } },
+    { "IDArticulo": "ART-0004", "Descripcion": "Perno Ejemplo coche 8 mm", "UniMed": "UN", "PrecioVenta": 490, "stock": { "BOD-NOR": 45 } },
+    { "IDArticulo": "ART-0005", "Descripcion": "Tornillo Ejemplo autorroscante 6 mm", "UniMed": "UN", "PrecioVenta": 150, "stock": {} },
+    { "IDArticulo": "ART-0006", "Descripcion": "Tarugo Ejemplo nylon 8 mm", "UniMed": "UN", "PrecioVenta": 70, "stock": { "BOD-CEN": 500 } },
+    { "IDArticulo": "ART-0007", "Descripcion": "Cinta Ejemplo aisladora 20 m", "UniMed": "UN", "PrecioVenta": 1690, "stock": { "BOD-CEN": 25, "BOD-NOR": 10 } },
+    { "IDArticulo": "ART-0008", "Descripcion": "Silicona Ejemplo transparente 280 ml", "UniMed": "UN", "PrecioVenta": 3990, "stock": { "BOD-CEN": 12 } },
+    { "IDArticulo": "ART-0009", "Descripcion": "Cable Ejemplo eléctrico 2,5 mm²", "UniMed": "MT", "PrecioVenta": 790, "stock": { "BOD-CEN": 800.5, "BOD-NOR": 200 } },
+    { "IDArticulo": "ART-0010", "Descripcion": "Brocha Ejemplo 2 pulgadas", "UniMed": "UN", "PrecioVenta": 2190, "stock": { "BOD-PRO": 7 } }
+  ]
+}

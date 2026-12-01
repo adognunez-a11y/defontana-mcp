@@ -1,0 +1,30 @@
+{
+ "_nota": "Informe ficticio de Mis Informes. `columnas` y `grupos` son los encabezados del Excel (no datos).",
+ "titulo": "Informe de Artículos (ficticio)",
+ "columnas": [
+  "Código",
+  "Descripción",
+  "Unidad",
+  "Bodega",
+  "Stock",
+  "Costo"
+ ],
+ "datos": [
+  [
+   "ART-0001",
+   "Perno Ejemplo hexagonal 10 mm",
+   "UN",
+   "Bodega Central Ejemplo",
+   100,
+   350
+  ],
+  [
+   "ART-0003",
+   "Golilla Ejemplo plana 10 mm",
+   "UN",
+   "Bodega Central Ejemplo",
+   300,
+   60
+  ]
+ ]
+}
