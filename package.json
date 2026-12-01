@@ -1,0 +1,71 @@
+{
+  "name": "defontana-mcp",
+  "version": "1.0.0",
+  "description": "MCP server + CLI to query Defontana inventory from Claude, Cursor or Codex, no API access needed. Local and read-only. Not affiliated with Defontana.",
+  "mcpName": "io.github.adognunez-a11y/defontana-mcp",
+  "license": "MIT",
+  "author": "Adolfo Nuñez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adognunez-a11y/defontana-mcp.git"
+  },
+  "homepage": "https://github.com/adognunez-a11y/defontana-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/adognunez-a11y/defontana-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "defontana",
+    "erp",
+    "chile",
+    "inventario",
+    "inventory",
+    "playwright",
+    "browser-automation",
+    "ai-agents",
+    "claude",
+    "claude-code",
+    "cursor",
+    "cli"
+  ],
+  "type": "module",
+  "bin": {
+    "defontana-mcp": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.mock.json && node -e \"require('node:fs').cpSync('mock/fixtures','dist/mock/fixtures',{recursive:true})\"",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "demo": "node dist/cli/index.js demo --sin-cliente",
+    "verificar": "npm run lint && npm run build && npm run typecheck && npm test",
+    "docs:acciones": "npm run build && node scripts/docs-acciones.mjs",
+    "secretos": "node scripts/secretos.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@napi-rs/keyring": "2.1.2",
+    "commander": "14.0.3",
+    "playwright": "1.61.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.5",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidad de seguridad / Security vulnerability
+    url: https://github.com/adognunez-a11y/defontana-mcp/security/advisories/new
+    about: "No abras un issue público. Reporta en privado según SECURITY.md. / Do not open a public issue; report privately per SECURITY.md."
+  - name: Política de seguridad / Security policy
+    url: https://github.com/adognunez-a11y/defontana-mcp/blob/main/SECURITY.md
+    about: "Modelo de amenazas y canal de reporte. / Threat model and reporting channel."

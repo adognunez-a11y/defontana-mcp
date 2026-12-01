@@ -1,0 +1,9 @@
+#!/bin/sh
+# Hook OPCIONAL de pre-commit: busca secretos en lo que está staged antes de cada commit.
+# No se instala solo. Para instalarlo (ver CONTRIBUTING.md, "Secretos"):
+#   cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# o bien, para usar directamente los hooks versionados de scripts/:
+#   git config core.hooksPath scripts
+# Para saltarlo en un commit puntual: git commit --no-verify
+raiz="$(git rev-parse --show-toplevel)" || exit 1
+exec node "$raiz/scripts/secretos.mjs" --staged

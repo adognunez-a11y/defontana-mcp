@@ -1,0 +1,9 @@
+{
+  "_nota": "Documentos de inventario FICTICIOS con la FORMA real de getDocInventarioEmpresa. Fechas mezcladas a propósito (con y sin hora UTC).",
+  "documentos": [
+    { "folio": 1201, "correlative": 1, "date": "2026-09-02T00:00:00.000Z", "documentTypeId": "PE", "documentTypeName": "PARTE DE ENTRADA EJEMPLO", "originStowageId": null, "destinationStowageId": "BOD-CEN", "bodegaOrigin": null, "bodegaDestination": "Bodega Central Ejemplo", "total": 340000, "mainCoin": "PESO", "tipoMov": "INGRESO", "statusDoc": "VIGENTE", "referenceType": "OC", "referenceFolio": "301", "afectaCosto": true, "origin": "COMPRAS" },
+    { "folio": 1202, "correlative": 1, "date": "2026-09-05", "documentTypeId": "GD", "documentTypeName": "GUIA DESPACHO EJEMPLO", "originStowageId": "BOD-CEN", "destinationStowageId": null, "bodegaOrigin": "Bodega Central Ejemplo", "bodegaDestination": null, "total": 59000, "mainCoin": "PESO", "tipoMov": "EGRESO", "statusDoc": "VIGENTE", "referenceType": null, "referenceFolio": null, "afectaCosto": true, "origin": "VENTAS" },
+    { "folio": 1203, "correlative": 1, "date": "2026-09-18T00:00:00.000Z", "documentTypeId": "TR", "documentTypeName": "TRASPASO EJEMPLO", "originStowageId": "BOD-CEN", "destinationStowageId": "BOD-NOR", "bodegaOrigin": "Bodega Central Ejemplo", "bodegaDestination": "Bodega Norte Ejemplo", "total": 12000, "mainCoin": "PESO", "tipoMov": "TRASPASO", "statusDoc": "VIGENTE", "referenceType": null, "referenceFolio": null, "afectaCosto": false, "origin": "INVENTARIO" },
+    { "folio": 1204, "correlative": 1, "date": "2026-10-01T00:00:00.000Z", "documentTypeId": "PE", "documentTypeName": "PARTE DE ENTRADA EJEMPLO", "originStowageId": null, "destinationStowageId": "BOD-NOR", "bodegaOrigin": null, "bodegaDestination": "Bodega Norte Ejemplo", "total": 91000, "mainCoin": "PESO", "tipoMov": "INGRESO", "statusDoc": "ANULADO", "referenceType": null, "referenceFolio": null, "afectaCosto": true, "origin": "COMPRAS" }
+  ]
+}

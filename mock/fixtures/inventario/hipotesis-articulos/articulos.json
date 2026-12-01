@@ -1,0 +1,19 @@
+{
+  "_nota": "Artículos FICTICIOS de Comercial Ejemplo SpA (11.111.111-1), escritos a mano. Forma inspirada en un maestro de artículos GraphQL; valores inventados.",
+  "bodegas": [
+    { "idBodega": "BOD-01", "nombreBodega": "Bodega Central" },
+    { "idBodega": "BOD-02", "nombreBodega": "Bodega Norte" }
+  ],
+  "articulos": [
+    { "codigo": "ART-0001", "descripcion": "Perno Ejemplo hexagonal 10 mm", "unidad": "UN", "categoria": "A1", "costoVigente": 350, "stock": { "BOD-01": 100, "BOD-02": 20 } },
+    { "codigo": "ART-0002", "descripcion": "Tuerca Ejemplo hexagonal 10 mm", "unidad": "UN", "categoria": "A1", "costoVigente": 120, "stock": { "BOD-01": 80, "BOD-02": 40 } },
+    { "codigo": "ART-0003", "descripcion": "Golilla Ejemplo plana 10 mm", "unidad": "UN", "categoria": "A1", "costoVigente": 60, "stock": { "BOD-01": 300, "BOD-02": 150 } },
+    { "codigo": "ART-0004", "descripcion": "Perno Ejemplo coche 8 mm", "unidad": "UN", "categoria": "A1", "costoVigente": 280, "stock": { "BOD-01": 0, "BOD-02": 45 } },
+    { "codigo": "ART-0005", "descripcion": "Tornillo Ejemplo autorroscante 6 mm", "unidad": "UN", "categoria": "A2", "costoVigente": 90, "stock": { "BOD-01": 0, "BOD-02": 0 } },
+    { "codigo": "ART-0006", "descripcion": "Tarugo Ejemplo nylon 8 mm", "unidad": "UN", "categoria": "A2", "costoVigente": 40, "stock": { "BOD-01": 500, "BOD-02": 0 } },
+    { "codigo": "ART-0007", "descripcion": "Cinta Ejemplo aisladora 20 m", "unidad": "UN", "categoria": "B1", "costoVigente": 990, "stock": { "BOD-01": 25, "BOD-02": 10 } },
+    { "codigo": "ART-0008", "descripcion": "Silicona Ejemplo transparente 280 ml", "unidad": "UN", "categoria": "B1", "costoVigente": 2490, "stock": { "BOD-01": 12, "BOD-02": 0 } },
+    { "codigo": "ART-0009", "descripcion": "Cable Ejemplo eléctrico 2,5 mm²", "unidad": "MT", "categoria": "B2", "costoVigente": 450, "stock": { "BOD-01": 800, "BOD-02": 200 } },
+    { "codigo": "ART-0010", "descripcion": "Brocha Ejemplo 2 pulgadas", "unidad": "UN", "categoria": "B3", "costoVigente": 1290, "stock": { "BOD-01": 0, "BOD-02": 0 } }
+  ]
+}

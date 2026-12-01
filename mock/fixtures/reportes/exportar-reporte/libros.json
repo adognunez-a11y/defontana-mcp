@@ -1,0 +1,14 @@
+{
+  "_nota": "Libros de compra y venta FICTICIOS de Comercial Ejemplo SpA (11.111.111-1), escritos a mano. Terceros con 'Ejemplo' y RUT de la lista permitida; montos inventados (total = exento + neto + IVA).",
+  "documentos": [
+    { "libro": "ventas", "tipo": "FVE", "folio": 990, "fecha": "2026-08-04", "rut": "88.888.888-8", "razonSocial": "Comercializadora Ejemplo del Pacífico SpA", "exento": 0, "neto": 300000, "iva": 57000, "total": 357000 },
+    { "libro": "ventas", "tipo": "FVE", "folio": 991, "fecha": "2026-08-18", "rut": "22.222.222-2", "razonSocial": "Ferretería Ejemplo Los Andes Ltda.", "exento": 0, "neto": 150000, "iva": 28500, "total": 178500 },
+    { "libro": "ventas", "tipo": "FVE", "folio": 1001, "fecha": "2026-09-02", "rut": "33.333.333-3", "razonSocial": "Distribuidora Ejemplo Sur SpA", "exento": 0, "neto": 1000000, "iva": 190000, "total": 1190000 },
+    { "libro": "ventas", "tipo": "FVE", "folio": 1002, "fecha": "2026-09-05", "rut": "22.222.222-2", "razonSocial": "Ferretería Ejemplo Los Andes Ltda.", "exento": 0, "neto": 500000, "iva": 95000, "total": 595000 },
+    { "libro": "ventas", "tipo": "FEE", "folio": 1003, "fecha": "2026-09-12", "rut": "44.444.444-4", "razonSocial": "Constructora Ejemplo Cordillera Ltda.", "exento": 120000, "neto": 0, "iva": 0, "total": 120000 },
+    { "libro": "ventas", "tipo": "NCE", "folio": 1004, "fecha": "2026-09-20", "rut": "33.333.333-3", "razonSocial": "Distribuidora Ejemplo Sur SpA", "exento": 0, "neto": -100000, "iva": -19000, "total": -119000 },
+    { "libro": "compras", "tipo": "FCE", "folio": 5501, "fecha": "2026-09-03", "rut": "66.666.666-6", "razonSocial": "Importadora Ejemplo Austral Ltda.", "exento": 0, "neto": 800000, "iva": 152000, "total": 952000 },
+    { "libro": "compras", "tipo": "FCE", "folio": 7702, "fecha": "2026-09-10", "rut": "77.777.777-7", "razonSocial": "Aceros Ejemplo del Norte SpA", "exento": 0, "neto": 400000, "iva": 76000, "total": 476000 },
+    { "libro": "compras", "tipo": "FCE", "folio": 5503, "fecha": "2026-09-25", "rut": "66.666.666-6", "razonSocial": "Importadora Ejemplo Austral Ltda.", "exento": 50000, "neto": 200000, "iva": 38000, "total": 288000 }
+  ]
+}
