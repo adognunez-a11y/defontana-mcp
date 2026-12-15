@@ -21,6 +21,9 @@ export const PANTALLAS_CONOCIDAS: Readonly<Record<string, readonly string[]>> = 
   "Inventario › Listado de Documentos": ["#/Inventario/Inventario/ListadoDocumentos"],
   "Compras › Orden de Compra › Mis Documentos": ["#/Compras/OrdenCompra/ListadoDocumentosV2"],
   "Inventario › Mis Informes": ["#/Inventario/Inventario/MisInformes"],
+  // Etapa 2A (docs/ficha-ventas.md): pantallas nuevas de Ventas, hashes de la cuenta real.
+  "Ventas › Cotizaciones › Listado de Documentos": ["#/Ventas/Cotizaciones/ListadoDocumentosBeta"],
+  "Ventas › Pedidos › Listado de Documentos": ["#/Ventas/Pedidos/ListadoDocumentosBeta"],
 };
 
 /** Los hashes de `PANTALLAS_CONOCIDAS`, aplanados (sin las etiquetas). */
@@ -100,6 +103,8 @@ export const GRUPO_DE_PANTALLA: Readonly<Record<string, string>> = {
   "Inventario › Listado de Documentos": "inventario",
   "Compras › Orden de Compra › Mis Documentos": "ventas_compras",
   "Inventario › Mis Informes": "inventario",
+  "Ventas › Cotizaciones › Listado de Documentos": "ventas_compras",
+  "Ventas › Pedidos › Listado de Documentos": "ventas_compras",
 };
 
 /**
@@ -119,6 +124,11 @@ const PALABRAS_CLAVE_POR_ETIQUETA: Readonly<Record<string, readonly string[]>> =
   "Inventario › Listado de Documentos": ["Listado de Documentos"],
   "Compras › Orden de Compra › Mis Documentos": ["Mis Documentos"],
   "Inventario › Mis Informes": ["Mis Informes"],
+  // Sin palabras clave a propósito (revisión de 2A, B2): el listado nuevo lleva "Nuevo" dentro del
+  // enlace (palabra de escritura) y al lado está el viejo con el mismo texto, así que por texto solo se
+  // podría llegar al equivocado. Estas dos pantallas se abren solo por su `href` exacto.
+  "Ventas › Cotizaciones › Listado de Documentos": [],
+  "Ventas › Pedidos › Listado de Documentos": [],
 };
 
 /**
@@ -132,6 +142,8 @@ export const HASHES_COINCIDENCIA_ESTRICTA: readonly string[] = [
   "#/Inventario/Inventario/ListadoDocumentos",
   "#/Compras/OrdenCompra/ListadoDocumentosV2",
   "#/Inventario/Inventario/MisInformes",
+  "#/Ventas/Cotizaciones/ListadoDocumentosBeta",
+  "#/Ventas/Pedidos/ListadoDocumentosBeta",
 ];
 
 /**
@@ -145,6 +157,8 @@ export const CADENA_GRUPOS_ESTRICTA: Readonly<Record<string, readonly string[]>>
   "#/Inventario/Inventario/ListadoDocumentos": ["Inventario"],
   "#/Compras/OrdenCompra/ListadoDocumentosV2": ["Compras", "Orden de Compra"],
   "#/Inventario/Inventario/MisInformes": ["Inventario"],
+  "#/Ventas/Cotizaciones/ListadoDocumentosBeta": ["Ventas", "Cotizaciones"],
+  "#/Ventas/Pedidos/ListadoDocumentosBeta": ["Ventas", "Pedidos"],
 };
 
 /**
@@ -210,6 +224,8 @@ export const PALABRA_GRUPO_POR_HASH: Readonly<Record<string, readonly string[]>>
   "#/Inventario/Inventario/ListadoDocumentos": ["Inventario"],
   "#/Compras/OrdenCompra/ListadoDocumentosV2": ["Compras", "Orden de Compra"],
   "#/Inventario/Inventario/MisInformes": ["Inventario"],
+  "#/Ventas/Cotizaciones/ListadoDocumentosBeta": ["Ventas", "Cotizaciones"],
+  "#/Ventas/Pedidos/ListadoDocumentosBeta": ["Ventas", "Pedidos"],
 };
 
 /**

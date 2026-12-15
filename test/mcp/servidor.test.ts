@@ -12,9 +12,9 @@ import { acciones } from "../../src/acciones/index.js";
 
 const RAIZ = path.resolve(import.meta.dirname, "../..");
 const CLI = path.join(RAIZ, "dist/cli/index.js");
-/** La v1.0 publica solo inventario: estas deben aparecer como tools. */
-const ESPERADAS_P3 = ["inventario_buscar_productos"];
-/** En reserva para la etapa 2: no deben aparecer. */
+/** La v1.1 publica inventario y la entrega 2A de Ventas: estas deben aparecer como tools. */
+const ESPERADAS_P3 = ["inventario_buscar_productos", "ventas_buscar_clientes", "ventas_listar_cotizaciones", "ventas_listar_pedidos", "ventas_pedidos_en_riesgo"];
+/** En reserva (hipótesis viejas o fuera de la entrega): no deben aparecer. */
 const EN_RESERVA = ["ventas_listar_facturas", "contabilidad_consultar_saldos", "reportes_exportar_reporte"];
 
 let dirConfig: string;
@@ -51,7 +51,7 @@ describe("servidor MCP por stdio", () => {
       // Las acciones del MVP deben estar siempre; una acción nueva no obliga a tocar este test.
       expect(nombres).toEqual(expect.arrayContaining(ESPERADAS_P3));
       for (const n of EN_RESERVA) expect(nombres).not.toContain(n);
-      expect(nombres.every((n) => n.startsWith("inventario_"))).toBe(true);
+      expect(nombres.every((n) => n.startsWith("inventario_") || n.startsWith("ventas_"))).toBe(true);
       for (const t of tools) {
         expect(t.description).toBeTruthy();
         expect(t.inputSchema.type).toBe("object");

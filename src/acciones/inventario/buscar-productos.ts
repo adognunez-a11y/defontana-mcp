@@ -74,8 +74,77 @@ export function fechaCorta(v: string | null | undefined): string | undefined {
   return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : v;
 }
 
-export function formaInesperada(api: string): ErrorConCodigo {
-  return new ErrorConCodigo("fallo", `La API de ${api} cambió de forma (no coincide con lo esperado).`, "respuesta_api_inesperada");
+function valorEn(valor: unknown, ruta: ReadonlyArray<PropertyKey>): unknown {
+  let v: unknown = valor;
+  for (const k of ruta) {
+    if (v == null || typeof v !== "object") return undefined;
+    v = (v as Record<PropertyKey, unknown>)[k];
+  }
+  return v;
+}
+
+/**
+ * Patrón de un texto sin su contenido: cada grupo de dígitos es `9`, cada grupo de letras es `A`,
+ * se dejan solo los signos `.,-+$% ` y el resto es `?`; el último grupo tras `.` o `,` muestra solo su largo
+ * (`d` por dígito, hasta 4); tope de 20 caracteres. "$ 1.234,50" → "$ 9.9,dd".
+ */
+export function patronTexto(t: string): string {
+  // El último grupo de dígitos tras un separador muestra su LARGO (miles o decimales), nunca sus dígitos.
+  const fin = /[.,](\d+)\D*$/.exec(t);
+  const base = fin ? t.slice(0, fin.index + 1) : t;
+  const cola = fin ? "d".repeat(Math.min(fin[1]!.length, 4)) + t.slice(fin.index + 1 + fin[1]!.length) : "";
+  return (base
+    .replace(/\d+/g, "9")
+    .replace(/\p{L}+/gu, "A")
+    .replace(/[^9A.,\-+$% ]/g, "?") + cola.replace(/[^d.,\-+$% ]/g, "?"))
+    .slice(0, 20);
+}
+
+/** Tipo (nunca el valor) de lo que hay en `ruta` dentro de `valor`. */
+function tipoEn(valor: unknown, ruta: ReadonlyArray<PropertyKey>): string {
+  let v: unknown = valor;
+  for (const k of ruta) {
+    if (v == null || typeof v !== "object") return "ausente";
+    v = (v as Record<PropertyKey, unknown>)[k];
+  }
+  if (v === null) return "null";
+  if (v === undefined) return "ausente";
+  return Array.isArray(v) ? "array" : typeof v;
+}
+
+/**
+ * Dónde no calzó la respuesta: ruta del campo según el esquema (los índices de lista se colapsan a
+ * `[]`), lo que se esperaba y el TIPO que llegó. Nunca el valor: el mensaje de zod no se usa.
+ */
+export function detalleForma(error: z.ZodError, valor: unknown): string {
+  const issue = error.issues[0];
+  if (!issue) return "";
+  const ruta = issue.path.map((k) => (typeof k === "number" ? "[]" : `.${String(k)}`)).join("").replace(/^\./, "") || "(raíz)";
+  const esperado =
+    "expected" in issue && typeof issue.expected === "string" ? issue.expected : issue.code === "invalid_union" ? "otra forma" : issue.code;
+  const extra = error.issues.length > 1 ? `; ${error.issues.length - 1} problema(s) más` : "";
+  const tipo = tipoEn(valor, issue.path);
+  let patron = "";
+  if (tipo === "string") {
+    // Patrones distintos entre todos los problemas del mismo campo, con cuántas veces aparece cada uno.
+    const clave = (p: ReadonlyArray<PropertyKey>) => p.map((k) => (typeof k === "number" ? "[]" : String(k))).join(".");
+    const conteo = new Map<string, number>();
+    for (const i of error.issues) {
+      if (clave(i.path) !== clave(issue.path)) continue;
+      const v = valorEn(valor, i.path);
+      if (typeof v !== "string") continue;
+      const pt = patronTexto(v);
+      conteo.set(pt, (conteo.get(pt) ?? 0) + 1);
+    }
+    const lista = [...conteo].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([pt, n]) => `"${pt}"×${n}`);
+    patron = `, patrones ${lista.join(" ")}`;
+  }
+  return ` Campo: ${ruta} (se esperaba ${esperado}, llegó ${tipo}${patron}${extra}).`;
+}
+
+export function formaInesperada(api: string, error?: z.ZodError, valor?: unknown): ErrorConCodigo {
+  const detalle = error ? detalleForma(error, valor) : "";
+  return new ErrorConCodigo("fallo", `La API de ${api} cambió de forma (no coincide con lo esperado).${detalle}`, "respuesta_api_inesperada");
 }
 
 const RespuestaArticulos = z.object({

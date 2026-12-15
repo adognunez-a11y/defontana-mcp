@@ -208,6 +208,12 @@ const Q_DOCS_VENTAS = "query ListarDocumentos($tipo: String, $desde: String, $ha
 const HASH_INV_DOCS = "#/Inventario/Inventario/ListadoDocumentos";
 const HASH_OC_DOCS = "#/Compras/OrdenCompra/ListadoDocumentosV2";
 const HASH_MIS_INFORMES = "#/Inventario/Inventario/MisInformes";
+// Etapa 2A: pantallas nuevas de Ventas (docs/ficha-ventas.md), cada una con su API AppSync.
+const HASH_PEDIDOS = "#/Ventas/Pedidos/ListadoDocumentosBeta";
+const HASH_COTIZACIONES = "#/Ventas/Cotizaciones/ListadoDocumentosBeta";
+const Q_PIPELINE = "query Pipeline { getOrderPipeline { total } }";
+const Q_COTIZACIONES = "query GetQuotesByCompany($input: QueryInput!) { getQuotesByCompany(input: $input) { recordsTotal data { number state } } }";
+const COLS_COT = [["IDNumCot", "number"], ["Pedido", "orderId"], ["FecCot", "emissionDate"], ["ClientId", "client"], ["IDVendedor", "seller"], ["ProbCierreCot", "closingProbability"], ["Estado", "state"], ["BrutoCot", "total"], ["actions", "actions"]];
 const Q_OPERACIONES = "query Operaciones { getOperacionesInformes { idOperacion tipoInforme estado } }";
 const Q_ACCESO_INV = "query Acceso { checkAccessToInventario { ok } }";
 const Q_BODEGAS = "query Bodegas { getBodegas { items { IDBodega Descripcion } } }";
@@ -270,6 +276,20 @@ PANTALLAS[HASH_OC_DOCS] = () => {
     main.innerHTML = "<h2>Compras › Orden de Compra › Mis Documentos</h2><p>Sin órdenes en el período.</p>";
   });
 };
+PANTALLAS[HASH_PEDIDOS] = () => {
+  main.innerHTML = "<h2>Ventas › Pedidos › Listado de Documentos</h2><p>Cargando…</p>";
+  gqlRuta("appsync/ov", "Pipeline", Q_PIPELINE, {}).then(() => {
+    main.innerHTML = "<h2>Ventas › Pedidos › Listado de Documentos</h2><p>Pedidos del período.</p>";
+  });
+};
+PANTALLAS[HASH_COTIZACIONES] = () => {
+  main.innerHTML = "<h2>Ventas › Cotizaciones › Listado de Documentos</h2><p>Cargando…</p>";
+  const columns = COLS_COT.map(([name, data]) => ({ name, data, searchable: "", orderable: data === "emissionDate", search: { value: "" } }));
+  gqlRuta("appsync/cotizaciones", "GetQuotesByCompany", Q_COTIZACIONES, { input: { draw: 1, start: 0, length: 10, columns, order: [{ column: 2, dir: "desc" }], hasUserListPrivacity: false } }).then((r) => {
+    const n = (r.data && r.data.getQuotesByCompany && r.data.getQuotesByCompany.recordsTotal) || 0;
+    main.innerHTML = "<h2>Ventas › Cotizaciones › Listado de Documentos</h2><p>" + n + " cotizaciones.</p>";
+  });
+};
 PANTALLAS[HASH_MIS_INFORMES] = () => {
   main.innerHTML = "<h2>Inventario › Mis Informes</h2><p>Cargando…</p>";
   fetch("/graphql/inventario-informes", {
@@ -313,7 +333,7 @@ render();
   // encuentra hasta después del clic, no solo visualmente.
   const navUl = `<ul>
   <li><a href="#/inicio">Inicio</a></li>
-  <li>Ventas<ul><li><a href="#/ventas/documentos">Documentos</a></li><li><a href="#/ventas/libro-ventas">Libro de Ventas</a></li></ul></li>
+  <li>Ventas<ul><li><a href="#/ventas/documentos">Documentos</a></li><li><a href="#/ventas/libro-ventas">Libro de Ventas</a></li><li>Cotizaciones<ul><li><a href="#/Ventas/Cotizaciones/ListadoDocumentos">Listado de Documentos <span class="aviso">Disponible hasta: 15-12-2026</span></a></li><li><a href="#/Ventas/Cotizaciones/ListadoDocumentosBeta">Listado de Documentos <span class="nuevo">Nuevo</span></a></li></ul></li><li>Pedidos<ul><li><a href="#/Ventas/Pedidos/ListadoDocumentos">Listado de Documentos <span class="aviso">Disponible hasta: 15-12-2026</span></a></li><li><a href="#/Ventas/Pedidos/ListadoDocumentosBeta">Listado de Documentos <span class="nuevo">Nuevo</span></a></li></ul></li></ul></li>
   <li>Compras<ul><li><a href="#/compras/documentos">Documentos</a></li><li><a href="#/compras/libro-compras">Libro de Compras</a></li><li>Orden de Compra<ul><li><a href="#/Compras/OrdenCompra/ListadoDocumentosV2">Mis Documentos</a></li></ul></li></ul></li>
   <li>Inventario<ul><li><a href="#/inventario/articulos">Artículos</a></li><li><a href="#/Inventario/Inventario/ListadoDocumentos">Listado de Documentos</a></li><li><a href="#/Inventario/Inventario/MisInformes">Mis Informes</a></li></ul></li>
   <li>Contabilidad<ul><li><a href="#/contabilidad/balance">Balance</a></li></ul></li>
@@ -365,8 +385,15 @@ render();
       ? enlaceSinHref("#/Inventario/Inventario/ListadoDocumentos", "Listado de Documentos") +
         enlaceSinHref("#/Inventario/Inventario/MisInformes", "Mis Informes")
       : "";
+    // Etapa 2A: Cotizaciones y Pedidos son subgrupos de Ventas, sin href útil (esta variante no
+    // tiene ningún href exacto conocido, a propósito). La forma real (href exacto y la marca "Nuevo"
+    // dentro del enlace, sonda de la central del 2026-12-09) está en el menú simple de arriba.
+    const ventasEtapa2 = etapa1
+      ? grupo("Cotizaciones", true, enlaceSinHref("#/Ventas/Cotizaciones/ListadoDocumentosBeta", "Listado de Documentos")) +
+        grupo("Pedidos", true, enlaceSinHref("#/Ventas/Pedidos/ListadoDocumentosBeta", "Listado de Documentos"))
+      : "";
     const contenidoAngular =
-      grupo("Ventas", true, ventasHtml + enlaceUtil(hashLibroVentas, "Libro de Ventas")) +
+      grupo("Ventas", true, ventasEtapa2 + ventasHtml + enlaceUtil(hashLibroVentas, "Libro de Ventas")) +
       grupo("Compras", !!opciones.menuDuro, enlaceUtil(hashCompras, "Documentos de Compra") + enlaceUtil(hashLibroCompras, "Libro de Compras") +
         (opciones.menuDuro ? enlaceSinHref("#/compras/articulos-senuelo", "Artículos de Compra") : "") + ocEtapa1) +
       grupo("Inventario", true, inventarioHtml + invEtapa1) +

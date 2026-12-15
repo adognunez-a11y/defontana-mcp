@@ -11,6 +11,7 @@ import {
   calcularConfig,
   comandoInstalarClaudeDesktop,
   enmascararSecretos,
+  MAX_NOMBRES,
   rutaConfigClaudeDesktop,
   servidorDefontana,
   type OpcionesInstalar,
@@ -66,7 +67,9 @@ describe("instalar claude-desktop", () => {
     expect(r.prompt).toContain("Escribe SI");
     expect(r.salida).toContain('+     "defontana": {');
     expect(r.salida).toContain('+       "command": "npx"');
-    expect(r.salida).toContain('        "command": "otro-servidor"');
+    // Los otros servidores se nombran, pero su contenido no se muestra.
+    expect(r.salida).not.toContain("otro-servidor");
+    expect(r.salida).toMatch(/Sin cambios y sin mostrar: 1 servidor\(es\) más en mcpServers \("otro"\)/);
     const nueva = await leer();
     expect(nueva).toEqual({
       ...OTRO,
@@ -182,16 +185,72 @@ describe("instalar claude-desktop: endurecimiento (revisión de Seguridad)", () 
       expect(r.prompt).not.toContain(v);
       expect(r.errores).not.toContain(v);
     }
-    expect(r.salida).toContain('"GITHUB_PERSONAL_ACCESS_TOKEN": "***"');
-    expect(r.salida).toContain('"REGION": "***"');
-    expect(r.salida).toContain('"apiKey": "***"');
-    expect(r.salida).toContain('"password": "***"');
-    expect(r.salida).toContain('"tema": "oscuro"'); // lo no secreto sigue visible
+    // Fuera de mcpServers.defontana no se muestra ningún valor, ni siquiera lo que no parece secreto.
+    expect(r.salida).not.toContain("argumento-visible");
+    expect(r.salida).not.toContain("oscuro");
+    expect(r.salida).not.toContain("gh-mcp");
+    expect(r.salida).toContain('2 servidor(es) más en mcpServers ("github", "otro") y 2 clave(s) más del archivo');
     expect(r.salida).toContain('+       "command": "npx"');
     // Lo escrito es el objeto real, sin máscaras.
     const nueva = await leer();
     expect(nueva).toEqual({ ...CON_SECRETOS, mcpServers: { ...CON_SECRETOS.mcpServers, defontana: servidorDefontana({}) } });
     expect(JSON.stringify(nueva)).not.toContain("***");
+  });
+
+  it("(M) estado interno de la app (claves sin nombre de secreto) no sale en el diff", async () => {
+    const opaco = "~valorOpacoFalsoQueNoDebeSalir~";
+    const app = { preferencias: { sesiones: [{ datos: opaco, url: "https://ejemplo.invalid/x" }] }, cuentas: { "id-falso": true } };
+    await escribirConfig(JSON.stringify(app));
+    const r = await correr("SI");
+    expect(r.codigo).toBe(0);
+    for (const v of [opaco, "ejemplo.invalid", "id-falso", "sesiones"]) expect(r.salida + r.prompt).not.toContain(v);
+    expect(r.salida).toContain("0 servidor(es) más en mcpServers y 2 clave(s) más del archivo");
+    expect(await leer()).toEqual({ ...app, mcpServers: { defontana: servidorDefontana({}) } });
+  });
+
+  it("(M) del defontana previo solo se ven command y args; env, url y headers van como ***", async () => {
+    const previo = {
+      command: "x",
+      args: ["mcp"],
+      env: { DEFONTANA_PASS: "clave-falsa-env" }, // secretos:permitido (valor de prueba)
+      url: "https://u:fuga-url@ejemplo.invalid/?token=fuga-query",
+      headers: { Cookie: "fuga-cookie" },
+    };
+    await escribirConfig(JSON.stringify({ mcpServers: { defontana: previo } }));
+    const r = await correr("SI");
+    expect(r.codigo).toBe(0);
+    for (const v of ["clave-falsa-env", "fuga-url", "fuga-query", "fuga-cookie", "DEFONTANA_PASS", "Cookie"]) expect(r.salida).not.toContain(v);
+    expect(r.salida).toMatch(/^- +"env": "\*\*\*",$/m);
+    expect(r.salida).toMatch(/^- +"url": "\*\*\*",$/m);
+    expect(r.salida).toMatch(/^- +"command": "x",$/m);
+    // Un defontana que no es objeto tampoco se muestra.
+    await escribirConfig(JSON.stringify({ mcpServers: { defontana: "texto-falso-previo" } }));
+    const r2 = await correr("SI");
+    expect(r2.salida).not.toContain("texto-falso-previo");
+    expect(r2.salida).toContain('-     "defontana": "***"');
+  });
+
+  it("(M) nombres de otros servidores: escapados y con tope", async () => {
+    const raros = { "a\nb": {}, "c\u009b31m": {}, "d\u202ee": {}, "f\u001bg": {} };
+    const muchos = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`s${i}`, { command: "oculto" }]));
+    await escribirConfig(JSON.stringify({ mcpServers: { ...raros, ...muchos } }));
+    const r = await correr("NO");
+    expect([...r.salida].some((c) => c === "\u001b" || c === "\u202e" || (c >= "\u0080" && c <= "\u009f"))).toBe(false);
+    expect(r.salida).toContain('"a\\nb"');
+    expect(r.salida).toContain('"c\\u009b31m"');
+    expect(r.salida).toContain('"d\\u202ee"');
+    expect(r.salida).toContain(`34 servidor(es) más en mcpServers (`);
+    expect(r.salida).toContain(`y ${34 - MAX_NOMBRES} más)`);
+    expect(r.salida).not.toContain("oculto");
+  });
+
+  it("(M) los errores de lectura no muestran contenido del archivo", async () => {
+    for (const malo of ['{"x": "fuga-json-invalido",', '{"mcpServers": ["fuga-array"]}', '{"mcpServers": "fuga-texto"}', '["fuga-raiz"]']) {
+      await escribirConfig(malo);
+      const r = await correr("SI");
+      expect(r.codigo).toBe(1);
+      expect(r.salida + r.errores + r.prompt).not.toMatch(/fuga-/);
+    }
   });
 
   it("(M) enmascararSecretos no muta el original", () => {

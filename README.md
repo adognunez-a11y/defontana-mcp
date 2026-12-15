@@ -1,7 +1,7 @@
 # defontana-mcp
 
-**Consulta el inventario de Defontana desde Claude, Cursor o Codex, sin acceso a la API.**
-*Query your Defontana inventory from Claude, Cursor or Codex, no API access needed.*
+**Consulta el inventario y las ventas de Defontana desde Claude o Cursor, sin acceso a la API.**
+*Query your Defontana inventory and sales from Claude or Cursor, no API access needed.*
 
 [![npm](https://img.shields.io/npm/v/defontana-mcp.svg)](https://www.npmjs.com/package/defontana-mcp) [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
@@ -25,6 +25,7 @@
 | Abres Inventario, buscas el artículo y revisas bodega por bodega. | Le preguntas a tu agente: *"¿Cuánto stock queda de pernos y en qué bodega?"* y responde con una tabla. |
 | Cruzas a mano el stock con las órdenes de compra para saber qué viene en camino y cuándo llega. | *"¿Qué viene en camino de los pernos y cuándo llega?"* |
 | Exportas el listado de documentos de inventario y filtras por fecha para ver qué entró y qué salió. | *"¿Qué entró y qué salió de bodega en septiembre?"* |
+| Arma a mano qué pedidos no alcanzas a entregar con el stock y lo que viene en camino. | *"¿Qué pedidos dependen de una compra atrasada?"* (experimental) |
 | Necesitas acceso a la API oficial (y cada token nuevo invalida los anteriores). | Usa la web, como tú, con tu sesión y en tu equipo. |
 
 ### Cómo funciona
@@ -49,13 +50,13 @@ Si npm avisa de un script de `fsevents` bloqueado, puedes ignorarlo. ¿Prefieres
 npx -y playwright@1.61.1 install chromium
 ```
 
-**3. Mira el demo** (unos 17 s en total)
+**3. Mira el demo** (unos 22 s en total)
 
 ```bash
 defontana-mcp demo --sin-cliente
 ```
 
-Verás el stock de pernos por bodega, su costo, lo que viene en camino por órdenes de compra y los movimientos de inventario de septiembre 2026. Todo es **ficticio**.
+Verás el stock de pernos por bodega, su costo, lo que viene en camino por órdenes de compra, los movimientos de inventario de septiembre 2026 y los pedidos de venta de ese mes que faltan por despachar. Todo es **ficticio**.
 
 **4. Conéctalo a tu agente** (herramientas listadas en 0,2 s; primera respuesta en unos 5 s)
 
@@ -63,13 +64,13 @@ Verás el stock de pernos por bodega, su costo, lo que viene en camino por órde
 claude mcp add defontana-demo -- defontana-mcp mcp --entorno mock
 ```
 
-Luego pídele: *"¿Cuánto stock queda de pernos, cuánto me cuestan y qué viene en camino?"*. Usará `inventario_buscar_productos`, `inventario_consultar_costos` e `inventario_listar_pendientes_recepcion`.
+Luego pídele: *"¿Cuánto stock queda de pernos, cuánto me cuestan y qué viene en camino?"*. Usará `inventario_buscar_productos`, `inventario_consultar_costos` e `inventario_listar_pendientes_recepcion`. O de Ventas: *"¿Qué pedidos de septiembre faltan por despachar y a qué clientes?"*.
 
 | Paso | Tiempo medido |
 |---|---|
 | Instalar el paquete | unos segundos (~3 s desde un paquete local) |
 | Navegador (Chromium) | 0 s con Chrome · ~20 s a varios min si hay que bajarlo |
-| Demo completo | ~17 s |
+| Demo completo | ~22 s |
 | Agente: herramientas listadas | ~0,2 s |
 
 ### Instalación en un comando
@@ -150,7 +151,7 @@ node dist/cli/index.js demo --grabar ./grabacion  # además graba un .webm del n
 
 `--grabar <dir>` usa `recordVideo` de Playwright: graba solo la página (sin pestañas ni barra de URL) y **solo se permite contra el simulado**; con `--entorno real` el demo se niega y sale con código ≠ 0 sin crear nada.
 
-Corre `inventario_buscar_productos` (búsqueda "perno"), `inventario_consultar_costos` y `inventario_listar_pendientes_recepcion` (de los pernos encontrados) e `inventario_listar_movimientos` (septiembre 2026) con Playwright contra el simulado y muestra las tablas. Todo lo que se muestra lleva el banner **"DATOS FICTICIOS — modo demo"**. Para conectar tu agente al simulado:
+Corre `inventario_buscar_productos` (búsqueda "perno"), `inventario_consultar_costos` y `inventario_listar_pendientes_recepcion` (de los pernos encontrados) e `inventario_listar_movimientos` (septiembre 2026), y de Ventas `ventas_listar_pedidos` (pedidos de septiembre con algo por despachar), con Playwright contra el simulado y muestra las tablas. Todo lo que se muestra lleva el banner **"DATOS FICTICIOS — modo demo"**. Para conectar tu agente al simulado:
 
 ```bash
 claude mcp add defontana-demo -- npx -y defontana-mcp mcp --entorno mock
@@ -158,7 +159,7 @@ claude mcp add defontana-demo -- npx -y defontana-mcp mcp --entorno mock
 
 ### Tools disponibles
 
-Esta primera versión cubre **inventario**: 13 tools, todas de **solo lectura** de datos. Usan las APIs que la propia web de Defontana llama en Inventario › Listado de Documentos, en Compras › Orden de Compra y en Inventario › Mis Informes. Ventas, compras y contabilidad vendrán en versiones siguientes.
+Cubre **inventario** (13 tools) y la primera parte de **ventas**, del pedido al despacho (4 tools). Todas son de **solo lectura** de datos. Usan las APIs que la propia web de Defontana llama en Inventario › Listado de Documentos, en Compras › Orden de Compra, en Inventario › Mis Informes y en Ventas › Cotizaciones y Pedidos. La facturación, la cobranza y el análisis de ventas vienen en las versiones siguientes; compras y contabilidad, después.
 
 | Tool | Qué hace | Entrada principal |
 |---|---|---|
@@ -187,6 +188,19 @@ Reposición solo trae la variante "bajo stock / saldo actual" y Lotes y series s
 
 Los resultados se truncan a un máximo de filas y lo indican con `truncado: true`.
 
+#### Ventas: del pedido al despacho
+
+| Tool | Qué hace | Entrada principal |
+|---|---|---|
+| `ventas_buscar_clientes` | Clientes por código, RUT o parte del nombre: código, nombre y RUT. | `texto`, `limite` |
+| `ventas_listar_cotizaciones` | Cotizaciones de un período con estado, cliente, vencimiento, monto y el pedido en que se convirtieron; con `conLineas`, los artículos cotizados en cada una. | `desde?`, `hasta?` (hasta 366 días), `estado`, `cliente?`, `soloVencidas`, `conLineas`, `limite` |
+| `ventas_listar_pedidos` | Pedidos (notas de venta) con cliente, estado, monto y las facturas con que salieron y, por línea, lo pedido, despachado, facturado y la fecha de entrega. | `desde?`, `hasta?` (hasta 366 días), `estado`, `cliente?`, `conLineas`, `soloConPendiente`, `limite` |
+| `ventas_pedidos_en_riesgo` | **Experimental.** Cruza los pedidos por despachar con el stock de venta y las OC en camino, y dice cuáles están cubiertos, a tiempo, en riesgo o sin cobertura. | `codigos?` (hasta 100), `cliente?`, `soloProblemas`, `alDia?` |
+
+> **Montos de ventas.** Son brutos (con impuestos), como los muestra el listado de Defontana, y van con su moneda. Los totales se separan por moneda: nunca se suman pesos con dólares. Los pedidos anulados quedan fuera salvo que se pidan, y la respuesta dice cuántos excluyó.
+>
+> **Pedidos en riesgo es experimental.** El reparto lo hace el código con reglas fijas, que van en cada respuesta: prioridad por fecha comprometida, primero el stock de las bodegas de venta y después las OC por fecha de llegada; una OC vencida o sin fecha cuenta como tardía. Todavía no se comparó con un pedido real con despacho pendiente. Si lo usas, revisa los pedidos críticos en Defontana y cuéntanos en un issue si calzó.
+
 Referencia completa de cada tool (parámetros, salida y ejemplos CLI/MCP), generada desde el código: [`docs/acciones.md`](docs/acciones.md).
 
 ### Comandos de la CLI
@@ -202,7 +216,7 @@ Referencia completa de cada tool (parámetros, salida y ejemplos CLI/MCP), gener
 | `defontana-mcp logout` | Borra las credenciales y la sesión guardada. |
 | `defontana-mcp doctor` | Diagnóstico sin imprimir secretos. |
 | `defontana-mcp doctor --verificar-acciones [--entorno real\|mock] [--json]` | Corre cada acción de lectura con una entrada mínima (rango corto, límite 5) e informa solo esquema sí/no, n.º de filas, segundos y un código de error. No imprime ningún valor. Instructivo: [`docs/verificar-acciones.md`](docs/verificar-acciones.md). |
-| `defontana-mcp instalar claude-desktop [--entorno mock\|real] [--config <ruta>] [--comando-local] [--si]` | Agrega `mcpServers.defontana` a la configuración de Claude Desktop: muestra el diff, escribe solo si respondes `SI` y antes deja un respaldo `<config>.bak-<fecha>`. Conserva tus otros servidores. `--comando-local` usa `node` + la ruta de este `dist/` (sin pasar por npm); `--si` escribe sin preguntar (uso no interactivo). |
+| `defontana-mcp instalar claude-desktop [--entorno mock\|real] [--config <ruta>] [--comando-local] [--si]` | Agrega `mcpServers.defontana` a la configuración de Claude Desktop: muestra solo el cambio de esa entrada (del resto del archivo, solo cuántas claves hay), escribe solo si respondes `SI` y antes deja un respaldo `<config>.bak-<fecha>`. Conserva tus otros servidores. `--comando-local` usa `node` + la ruta de este `dist/` (sin pasar por npm); `--si` escribe sin preguntar (uso no interactivo). |
 
 ### Seguridad
 
@@ -268,13 +282,13 @@ If npm warns about a blocked `fsevents` install script, you can ignore it. Prefe
 npx -y playwright@1.61.1 install chromium
 ```
 
-**3. Watch the demo** (about 17 s in total)
+**3. Watch the demo** (about 22 s in total)
 
 ```bash
 defontana-mcp demo --sin-cliente
 ```
 
-You'll see bolt stock per warehouse, its cost, what's on the way from purchase orders and the September 2026 inventory movements. Everything is **fictitious**.
+You'll see bolt stock per warehouse, its cost, what's on the way from purchase orders, the September 2026 inventory movements and that month's sales orders still to be shipped. Everything is **fictitious**.
 
 **4. Connect your agent** (tools listed in 0.2 s; first answer in about 5 s)
 
@@ -282,13 +296,13 @@ You'll see bolt stock per warehouse, its cost, what's on the way from purchase o
 claude mcp add defontana-demo -- defontana-mcp mcp --entorno mock
 ```
 
-Then ask: *"How many bolts are left, what do they cost and what's on the way?"*. It will call `inventario_buscar_productos`, `inventario_consultar_costos` and `inventario_listar_pendientes_recepcion`.
+Then ask: *"How many bolts are left, what do they cost and what's on the way?"*. It will call `inventario_buscar_productos`, `inventario_consultar_costos` and `inventario_listar_pendientes_recepcion`. Or from Sales: *"Which September orders are still to be shipped, and to which customers?"*.
 
 | Step | Measured time |
 |---|---|
 | Install the package | a few seconds (~3 s from a local package) |
 | Browser (Chromium) | 0 s with Chrome · ~20 s to several min if it must be downloaded |
-| Full demo | ~17 s |
+| Full demo | ~22 s |
 | Agent: tools listed | ~0.2 s |
 
 ### One-command install
@@ -329,7 +343,7 @@ node dist/cli/index.js demo --grabar ./recording  # also records a .webm of the 
 
 `--grabar <dir>` uses Playwright's `recordVideo`: it records only the page (no tabs or URL bar) and is **only allowed against the simulator**; with `--entorno real` the demo refuses and exits non-zero without creating anything.
 
-It runs `inventario_buscar_productos` (search "perno", i.e. bolts), `inventario_consultar_costos` and `inventario_listar_pendientes_recepcion` (for the bolts found) and `inventario_listar_movimientos` (September 2026) with Playwright against the simulator and prints the tables.
+It runs `inventario_buscar_productos` (search "perno", i.e. bolts), `inventario_consultar_costos` and `inventario_listar_pendientes_recepcion` (for the bolts found) and `inventario_listar_movimientos` (September 2026), plus `ventas_listar_pedidos` from Sales (September orders with something left to ship), with Playwright against the simulator and prints the tables.
 
 Everything shown carries the **"DATOS FICTICIOS — modo demo"** (fictitious data) banner. To connect your agent to the simulator:
 
@@ -339,7 +353,7 @@ claude mcp add defontana-demo -- npx -y defontana-mcp mcp --entorno mock
 
 ### Available tools
 
-This first release covers **inventory**: 13 tools, all **read-only** with respect to your data. They use the APIs that Defontana's own web app calls in Inventory › Documents list, Purchasing › Purchase orders and Inventory › My Reports. Sales, purchasing and accounting will come in later releases.
+It covers **inventory** (13 tools) and the first part of **sales**, from order to dispatch (4 tools). All are **read-only** with respect to your data. They use the APIs that Defontana's own web app calls in Inventory › Documents list, Purchasing › Purchase orders, Inventory › My Reports and Sales › Quotes and Orders. Invoicing, collections and sales analysis come in the next releases; purchasing and accounting after that.
 
 | Tool | What it does | Main input |
 |---|---|---|
@@ -368,6 +382,19 @@ Replenishment only includes the "low stock / current balance" variant and Lots a
 
 Results are capped at a maximum number of rows and flagged with `truncado: true`.
 
+#### Sales: from order to dispatch
+
+| Tool | What it does | Main input |
+|---|---|---|
+| `ventas_buscar_clientes` | Customers by code, tax ID (RUT) or part of the name: code, name and RUT. | `texto`, `limite` |
+| `ventas_listar_cotizaciones` | Quotes in a period with status, customer, expiry, amount and the order they turned into; with `conLineas`, the items quoted in each one. | `desde?`, `hasta?` (up to 366 days), `estado`, `cliente?`, `soloVencidas`, `conLineas`, `limite` |
+| `ventas_listar_pedidos` | Sales orders with customer, status, amount and the invoices they shipped with and, per line, what was ordered, dispatched and invoiced, and the delivery date. | `desde?`, `hasta?` (up to 366 days), `estado`, `cliente?`, `conLineas`, `soloConPendiente`, `limite` |
+| `ventas_pedidos_en_riesgo` | **Experimental.** Matches orders waiting for dispatch against sales-warehouse stock and incoming purchase orders, and says which are covered, on time, at risk or uncovered. | `codigos?` (up to 100), `cliente?`, `soloProblemas`, `alDia?` |
+
+> **Sales amounts** are gross (tax included), as Defontana's list shows them, and come with their currency. Totals are split by currency, never added across currencies. Cancelled orders are left out unless requested, and the answer says how many were excluded.
+>
+> **Orders at risk is experimental.** The allocation is done in code with fixed rules, returned with every answer: earliest promised date first, sales-warehouse stock first and then purchase orders by arrival date; an overdue or undated PO counts as late. It has not yet been checked against a real order with pending dispatch. If you use it, double-check critical orders in Defontana and tell us in an issue whether it matched.
+
 Full reference for each tool (parameters, output and CLI/MCP examples), generated from the code: [`docs/acciones.md`](docs/acciones.md) (in Spanish).
 
 ### CLI commands
@@ -383,7 +410,7 @@ Full reference for each tool (parameters, output and CLI/MCP examples), generate
 | `defontana-mcp logout` | Deletes stored credentials and session. |
 | `defontana-mcp doctor` | Diagnostics without printing secrets. |
 | `defontana-mcp doctor --verificar-acciones [--entorno real\|mock] [--json]` | Runs each read-only action with a minimal input (short range, limit 5) and reports only schema yes/no, row count, seconds and an error code. Never prints any value. Instructions: [`docs/verificar-acciones.md`](docs/verificar-acciones.md). |
-| `defontana-mcp instalar claude-desktop [--entorno mock\|real] [--config <path>] [--comando-local] [--si]` | Adds `mcpServers.defontana` to the Claude Desktop config: shows the diff, writes only if you answer `SI` and first saves a `<config>.bak-<date>` backup. Keeps your other servers. `--comando-local` uses `node` + the path of this `dist/` (without npm); `--si` writes without asking (non-interactive). |
+| `defontana-mcp instalar claude-desktop [--entorno mock\|real] [--config <path>] [--comando-local] [--si]` | Adds `mcpServers.defontana` to the Claude Desktop config: shows only the change to that entry (for the rest of the file, just how many keys there are), writes only if you answer `SI` and first saves a `<config>.bak-<date>` backup. Keeps your other servers. `--comando-local` uses `node` + the path of this `dist/` (without npm); `--si` writes without asking (non-interactive). |
 
 ### Security
 

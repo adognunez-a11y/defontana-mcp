@@ -1,0 +1,49 @@
+{
+  "_nota": "Datos FICTICIOS escritos a mano con la FORMA real de docs/ficha-ventas.md. Clientes con 'Ejemplo' en el nombre y RUT de dígitos repetidos. Casos del cruce de ventas_pedidos_en_riesgo con alDia 2026-10-01: 501 cubierto, 502 a tiempo, 503 en riesgo (despacho parcial), 504 sin cobertura (dos líneas; ART-0003 tiene stock en una bodega que no es de venta), 505 fecha por defecto, 506 OC vencida, 507 sin fecha, 510 OC sin fecha. 508 está completo y 509 anulado: no son compromisos.",
+  "tamanoPaginaClientes": 2,
+  "clientes": [
+    { "IDCliente": "CLI-0001", "Nombre": "Ferretería Ejemplo Los Andes Ltda.", "CodLegal": "22.222.222-2" },
+    { "IDCliente": "CLI-0002", "Nombre": "Distribuidora Ejemplo Sur SpA", "CodLegal": "33.333.333-3" },
+    { "IDCliente": "CLI-0003", "Nombre": "Constructora Ejemplo Cordillera Ltda.", "CodLegal": "44.444.444-4" },
+    { "IDCliente": "CLI-0004", "Nombre": "Comercializadora Ejemplo del Pacífico SpA", "CodLegal": "88.888.888-8" },
+    { "IDCliente": "CLI-0005", "Nombre": "Ferretería Ejemplo Sur Ltda.", "CodLegal": null }
+  ],
+  "cotizaciones": [
+    { "number": 1006, "emissionDate": "2026-08-15", "dueDate": "2026-09-14", "clientId": "CLI-0001", "seller": "Vendedora Ejemplo Uno", "state": "A", "orderId": 501, "total": 70210, "coinId": "PESO", "details": [ { "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 100, "price": 590 } ] },
+    { "number": 1001, "emissionDate": "2026-09-02", "dueDate": "2026-10-02", "clientId": "CLI-0001", "seller": "Vendedora Ejemplo Uno", "state": "P", "orderId": null, "total": 119000, "coinId": "PESO", "details": [ { "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 100, "price": 590 }, { "code": "ART-0006", "name": "Tarugo Ejemplo nylon 8 mm", "unit": "UN", "count": 500, "price": 70, "comment": "Comentario libre de ejemplo" }, { "code": "SERV-01", "name": "Instalación Ejemplo", "unit": "UN", "count": 1.5, "price": 4000, "isService": true } ] },
+    { "number": 1002, "emissionDate": "2026-09-05", "dueDate": "2026-10-05", "clientId": "CLI-0002", "seller": "Vendedor Ejemplo Dos", "state": "A", "orderId": 502, "total": 42126, "coinId": "PESO", "details": [ { "code": "ART-0003", "name": "Golilla Ejemplo plana 10 mm", "unit": "UN", "count": 3, "price": 11800 } ] },
+    { "number": 1003, "emissionDate": "2026-09-08", "dueDate": "2026-10-08", "clientId": "CLI-0003", "seller": "Vendedor Ejemplo Dos", "state": "R", "orderId": null, "total": 35700, "coinId": "PESO" },
+    { "number": 1004, "emissionDate": "2026-09-20", "dueDate": "2026-09-30", "clientId": "CLI-0004", "seller": "Vendedora Ejemplo Uno", "state": "P", "orderId": null, "total": 1500.5, "coinId": "DOLAR", "details": [ { "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 1, "price": 1260.92 } ] },
+    { "number": 1005, "emissionDate": "2026-09-25", "dueDate": "2030-01-31", "clientId": "CLI-0005", "seller": "Vendedor Ejemplo Dos", "state": "P", "orderId": null, "total": 23800, "coinId": "PESO", "details": [ { "code": "ART-0003", "name": "Golilla Ejemplo plana 10 mm", "unit": "UN", "count": 2000, "price": 10 } ] }
+  ],
+  "pedidos": [
+    { "number": 501, "clientId": "CLI-0001", "date": "2026-09-10", "seller": "Vendedora Ejemplo Uno", "state": "PAR", "stateGroup": "in_progress", "stateLabel": "Despacho parcial", "coinId": "PESO",
+      "invoiced": [ { "number": "9001", "documentType": "F.VTA AFECTA ELECT.", "documentTypeId": "XFVAELECT", "total": 4165 } ],
+      "details": [
+        { "line": 1, "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 100, "price": 590, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-10-05" },
+        { "line": 2, "code": "ART-0006", "name": "Tarugo Ejemplo nylon 8 mm", "unit": "UN", "count": 50, "price": 70, "shippedAmount": 50, "invoicedAmount": 50, "stateDetail": "FA", "deliveryDate": "2026-10-05" }
+      ] },
+    { "number": 502, "clientId": "CLI-0002", "date": "2026-09-15", "seller": "Vendedor Ejemplo Dos", "state": "APR", "stateGroup": "ready_for_action", "stateLabel": "Aprobado", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 60, "price": 590, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-10-20" } ] },
+    { "number": 503, "clientId": "CLI-0003", "date": "2026-09-18", "seller": "Vendedor Ejemplo Dos", "state": "PAR", "stateGroup": "in_progress", "stateLabel": "Despacho parcial", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 70, "price": 590, "shippedAmount": 20, "invoicedAmount": 20, "stateDetail": "DP", "deliveryDate": "2026-10-25" } ] },
+    { "number": 504, "clientId": "CLI-0004", "date": "2026-09-20", "seller": "Vendedora Ejemplo Uno", "state": "APR", "stateGroup": "ready_for_action", "stateLabel": "Aprobado", "coinId": "DOLAR",
+      "details": [
+        { "line": 1, "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 80, "price": 0.65, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-11-30" },
+        { "line": 2, "code": "ART-0003", "name": "Golilla Ejemplo plana 10 mm", "unit": "UN", "count": 500, "price": 0.11, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-11-30" }
+      ] },
+    { "number": 505, "clientId": "CLI-0001", "date": "2026-09-25", "seller": "Vendedora Ejemplo Uno", "state": "APR", "stateGroup": "ready_for_action", "stateLabel": "Aprobado", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0004", "name": "Perno Ejemplo coche 8 mm", "unit": "UN", "count": 60, "price": 490, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-09-25" } ] },
+    { "number": 506, "clientId": "CLI-0002", "date": "2026-09-26", "seller": "Vendedor Ejemplo Dos", "state": "APR", "stateGroup": "ready_for_action", "stateLabel": "Aprobado", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0007", "name": "Cinta Ejemplo aisladora 20 m", "unit": "UN", "count": 50, "price": 1690, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-10-10" } ] },
+    { "number": 507, "clientId": "CLI-0003", "date": "2026-09-27", "seller": "Vendedor Ejemplo Dos", "state": "APR", "stateGroup": "ready_for_action", "stateLabel": "Aprobado", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0002", "name": "Tuerca Ejemplo hexagonal 10 mm", "unit": "UN", "count": 30, "price": 210, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": null } ] },
+    { "number": 508, "clientId": "CLI-0004", "date": "2026-09-05", "seller": "Vendedora Ejemplo Uno", "state": "DEX", "stateGroup": "completed", "stateLabel": "Despachado y facturado", "coinId": "PESO",
+      "invoiced": [ { "number": "9002", "documentType": "F.VTA AFECTA ELECT.", "documentTypeId": "XFVAELECT", "total": 2499 }, { "number": "9003", "documentType": "Prestación", "documentTypeId": "P", "total": 0 } ],
+      "details": [ { "line": 1, "code": "ART-0002", "name": "Tuerca Ejemplo hexagonal 10 mm", "unit": "UN", "count": 10, "price": 210, "shippedAmount": 10, "invoicedAmount": 10, "stateDetail": "FA", "deliveryDate": "2026-09-12" } ] },
+    { "number": 509, "clientId": "CLI-0001", "date": "2026-09-12", "seller": "Vendedora Ejemplo Uno", "state": "NUL", "stateGroup": "cancelled", "stateLabel": "Anulado", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0001", "name": "Perno Ejemplo hexagonal 10 mm", "unit": "UN", "count": 999, "price": 590, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "NU", "deliveryDate": "2026-10-01" } ] },
+    { "number": 510, "clientId": "CLI-0005", "date": "2026-09-28", "seller": "Vendedor Ejemplo Dos", "state": "APR", "stateGroup": "ready_for_action", "stateLabel": "Aprobado", "coinId": "PESO",
+      "details": [ { "line": 1, "code": "ART-0008", "name": "Silicona Ejemplo transparente 280 ml", "unit": "UN", "count": 20, "price": 3990, "shippedAmount": 0, "invoicedAmount": 0, "stateDetail": "PE", "deliveryDate": "2026-10-30" } ] }
+  ]
+}

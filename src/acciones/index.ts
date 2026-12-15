@@ -7,8 +7,9 @@
  *   import consultarStock from "./inventario/consultar-stock.js";
  *   export const acciones = [consultarStock, ...];
  *
- * La v1.0 publica solo inventario (`coordinacion/DIRECTIVA-ETAPA1-INVENTARIO.md`).
- * Ventas, contabilidad y reportes quedan en reserva en `test/ayudas/reserva/`.
+ * La v1.0 publicó inventario (`coordinacion/DIRECTIVA-ETAPA1-INVENTARIO.md`); la v1.1 suma la
+ * entrega 2A de Ventas (`coordinacion/DIRECTIVA-ETAPA2-VENTAS.md`). Contabilidad, reportes y las
+ * hipótesis viejas de ventas siguen en reserva en `test/ayudas/reserva/`.
  */
 import type { AccionCualquiera } from "../nucleo/accion.js";
 
@@ -26,6 +27,11 @@ import informeMayorAuxiliar from "./inventario/informe-mayor-auxiliar.js";
 import informeReposicion from "./inventario/informe-reposicion.js";
 import informeSobreStock from "./inventario/informe-sobre-stock.js";
 import informeStockInmovil from "./inventario/informe-stock-inmovil.js";
+// Ventas, entrega 2A (código común en ./ventas/comun.js y el cruce en ./ventas/cruce-riesgo.js).
+import buscarClientes from "./ventas/buscar-clientes.js";
+import listarCotizaciones from "./ventas/listar-cotizaciones.js";
+import listarPedidos from "./ventas/listar-pedidos.js";
+import pedidosEnRiesgo from "./ventas/pedidos-en-riesgo.js";
 
 export const acciones: AccionCualquiera[] = [
   buscarProductos,
@@ -41,6 +47,10 @@ export const acciones: AccionCualquiera[] = [
   informeSobreStock,
   informeStockInmovil,
   informeArticulos,
+  buscarClientes,
+  listarCotizaciones,
+  listarPedidos,
+  pedidosEnRiesgo,
 ];
 
 /** Acciones de prueba: solo con --entorno mock y DEFONTANA_MCP_ACCIONES_PRUEBA=1. */

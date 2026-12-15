@@ -196,7 +196,9 @@ describe("traza en --debug: pasos, red, iframes, menú y páginas, sin valores",
         "Inventario › Artículos",
         "Inventario › Listado de Documentos",
         "Inventario › Mis Informes",
+        "Ventas › Cotizaciones › Listado de Documentos",
         "Ventas › Documentos (o Compras › Documentos)",
+        "Ventas › Pedidos › Listado de Documentos",
       ].sort(),
     );
 

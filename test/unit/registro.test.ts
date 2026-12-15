@@ -49,9 +49,9 @@ describe("registro de acciones", () => {
     }
   });
 
-  it("la v1.0 no registra acciones ASP ni que usen descargas (solo inventario por GraphQL)", () => {
+  it("la v1.1 no registra acciones ASP ni que usen descargas (inventario y ventas por GraphQL)", () => {
     expect(acciones.filter((a) => a.generacion === "asp")).toEqual([]);
-    expect(acciones.every((a) => a.dominio === "inventario")).toBe(true);
+    expect(acciones.every((a) => a.dominio === "inventario" || a.dominio === "ventas")).toBe(true);
     for (const archivo of fs.readdirSync(path.join(RAIZ, "src/acciones"), { recursive: true }) as string[]) {
       if (!archivo.endsWith(".ts") || archivo === "prueba.ts") continue;
       const codigo = fs.readFileSync(path.join(RAIZ, "src/acciones", archivo), "utf8");

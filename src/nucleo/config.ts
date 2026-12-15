@@ -14,7 +14,7 @@ import path from "node:path";
 import type { Ritmo } from "./limitador.js";
 
 export const APP = "defontana-mcp";
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 export const AVISO_NO_AFILIACION =
   "defontana-mcp no es un producto oficial de Defontana ni está afiliado a ella.";

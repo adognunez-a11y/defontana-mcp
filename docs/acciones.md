@@ -22,6 +22,10 @@ Las de escritura no aparecen salvo que el servidor arranque con `--permitir-escr
 | [`inventario_informe_stock_inmovil`](#inventario_informe_stock_inmovil) | Informe de stock inmóvil | inventario | lectura |
 | [`inventario_listar_movimientos`](#inventario_listar_movimientos) | Listar movimientos de inventario | inventario | lectura |
 | [`inventario_listar_pendientes_recepcion`](#inventario_listar_pendientes_recepcion) | Listar OC pendientes de recepción | inventario | lectura |
+| [`ventas_buscar_clientes`](#ventas_buscar_clientes) | Buscar clientes | ventas | lectura |
+| [`ventas_listar_cotizaciones`](#ventas_listar_cotizaciones) | Listar cotizaciones | ventas | lectura |
+| [`ventas_listar_pedidos`](#ventas_listar_pedidos) | Listar pedidos de venta | ventas | lectura |
+| [`ventas_pedidos_en_riesgo`](#ventas_pedidos_en_riesgo) | Pedidos en riesgo de no cumplirse (experimental) | ventas | lectura |
 
 ## `inventario_buscar_productos`
 
@@ -879,6 +883,258 @@ MCP (`tools/call`):
         "ART-0004"
       ]
     }
+  }
+}
+```
+
+## `ventas_buscar_clientes`
+
+**Buscar clientes**
+
+Busca clientes por código, RUT o parte del nombre (sin importar tildes ni mayúsculas) y devuelve código, nombre y RUT. Úsala para "¿cuál es el código de la ferretería Los Andes?" o para saber qué cliente es un RUT. Si el texto es un código o un RUT exacto devuelve solo ese cliente; si no, todos los nombres que contienen todas las palabras. El ERP no filtra clientes por texto: recorre la cartera completa (puede tardar con muchos clientes). Solo lectura.
+
+| | |
+|---|---|
+| Dominio | ventas |
+| Modo | lectura |
+| Generación | angular-graphql |
+| Pantalla | Inventario › Listado de Documentos |
+
+### Entrada
+
+| Parámetro | Tipo | Requerido | Descripción | Default / valores |
+|---|---|---|---|---|
+| `texto` | string | sí | Código, RUT o parte del nombre del cliente (sin importar tildes ni mayúsculas) | largo 2–100 |
+| `limite` | integer | no | Máximo de clientes a devolver (1-200) | default `20`; 1–200 |
+
+### Salida
+
+| Campo | Tipo | Siempre presente | Descripción |
+|---|---|---|---|
+| `clientes` | array<object> | sí | Clientes que calzan, en el orden del ERP |
+| `totalCoincidencias` | number | sí | Cuántos clientes calzan en total (puede ser más que los devueltos) |
+| `truncado` | boolean | sí | true si había más coincidencias que el límite |
+| `carteraIncompleta` | boolean | sí | true si la cartera tenía más de 20000 clientes y no se leyó entera: puede faltar alguno |
+
+### Ejemplo
+
+Clientes cuyo nombre contiene "los andes".
+
+CLI (agrega `--entorno mock` para probar contra el Defontana simulado):
+
+```bash
+defontana-mcp ventas_buscar_clientes --texto 'los andes'
+defontana-mcp run ventas_buscar_clientes --json '{"texto":"los andes"}'
+```
+
+MCP (`tools/call`):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "ventas_buscar_clientes",
+    "arguments": {
+      "texto": "los andes"
+    }
+  }
+}
+```
+
+## `ventas_listar_cotizaciones`
+
+**Listar cotizaciones**
+
+Cotizaciones emitidas en un período (por defecto, los últimos 90 días), con estado (pendiente, aceptada, rechazada), cliente, vendedor, vencimiento, monto y el pedido en que se convirtieron. Filtra por estado, cliente (código, RUT o nombre) y solo vencidas. Con `conLineas` trae también los artículos cotizados en cada una (una consulta por cotización; hasta 200). Úsala para "¿qué cotizaciones siguen abiertas?", "¿cuáles vencen esta semana?", "¿cuántas se convirtieron en pedido?" o "¿qué artículos le he cotizado a tal cliente?". Los montos son BRUTOS (con impuestos), tal como los muestra el listado del ERP, y van en su moneda (`moneda`): los totales se separan por moneda, nunca se suman monedas distintas. Solo lectura.
+
+| | |
+|---|---|
+| Dominio | ventas |
+| Modo | lectura |
+| Generación | angular-graphql |
+| Pantalla | Ventas › Cotizaciones › Listado de Documentos |
+
+### Entrada
+
+| Parámetro | Tipo | Requerido | Descripción | Default / valores |
+|---|---|---|---|---|
+| `desde` | string | no | Desde esta fecha de emisión (AAAA-MM-DD). Por defecto, 90 días antes de `hasta` | patrón `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` |
+| `hasta` | string | no | Hasta esta fecha de emisión (AAAA-MM-DD). Por defecto, hoy | patrón `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` |
+| `estado` | string | no | Filtra por estado | default `todas`; uno de `todas`, `pendientes`, `aceptadas`, `rechazadas` |
+| `cliente` | string | no | Código, RUT o parte del nombre del cliente (sin importar tildes ni mayúsculas) | largo 2–100 |
+| `soloVencidas` | boolean | no | Solo cotizaciones pendientes cuyo vencimiento ya pasó | default `false` |
+| `conLineas` | boolean | no | Traer los artículos de cada cotización devuelta (una consulta por cotización; hasta 200) | default `false` |
+| `limite` | integer | no | Máximo de cotizaciones a devolver (1-2000) | default `200`; 1–2000 |
+
+### Salida
+
+| Campo | Tipo | Siempre presente | Descripción |
+|---|---|---|---|
+| `desde` | string | sí | Inicio del período consultado |
+| `hasta` | string | sí | Fin del período consultado |
+| `cotizaciones` | array<object> | sí | De la más nueva a la más vieja |
+| `resumen` | object | sí | Conteos sobre TODAS las cotizaciones del período que pasan los filtros (no solo las devueltas) |
+| `totalesPorMoneda` | array<object> | sí | Suma de montos BRUTOS por moneda (nunca se suman monedas distintas), sobre todas las que pasan los filtros |
+| `totalFilas` | number | sí | Cotizaciones que pasan los filtros |
+| `limiteAplicado` | boolean | sí | true si había más que el límite (o, con `conLineas`, más de 200) y se devolvieron solo las primeras |
+| `periodoIncompleto` | boolean | sí | true si se alcanzó el tope de páginas antes de llegar a `desde`: pueden faltar las más viejas |
+| `filasSinFecha` | number | sí | Cotizaciones sin fecha de emisión legible: no se pueden ubicar en el período y no se incluyen |
+| `cotizacionesSinLineas` | number | no | Con `conLineas`: cotizaciones cuyo detalle no entregó el ERP (`lineasNoDisponibles`) |
+| `candidatosCliente` | array<object> | no | Si `cliente` calzó con varios clientes: los candidatos. No se listó nada; repite con el código |
+
+### Ejemplo
+
+Cotizaciones abiertas de los últimos 90 días.
+
+CLI (agrega `--entorno mock` para probar contra el Defontana simulado):
+
+```bash
+defontana-mcp ventas_listar_cotizaciones --estado pendientes
+defontana-mcp run ventas_listar_cotizaciones --json '{"estado":"pendientes"}'
+```
+
+MCP (`tools/call`):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "ventas_listar_cotizaciones",
+    "arguments": {
+      "estado": "pendientes"
+    }
+  }
+}
+```
+
+## `ventas_listar_pedidos`
+
+**Listar pedidos de venta**
+
+Pedidos de venta (notas de venta u OV) de un período (por defecto, los últimos 12 meses), con cliente, vendedor, estado, monto y los documentos (facturas, prestaciones) que los facturaron; con `conLineas` (por defecto) trae cada línea con lo pedido, despachado, facturado, lo que falta despachar y facturar, y la fecha de entrega. Por defecto solo los pedidos en curso (aprobados o con despacho parcial); `estado` elige otros. Los anulados no se incluyen salvo que se pidan. Úsala para "¿qué pedidos faltan por despachar?", "¿qué le debo entregar a tal cliente?" o "¿con qué factura salió tal pedido?". Para saber si el stock y las compras alcanzan para cumplirlos, usa ventas_pedidos_en_riesgo. Los montos son BRUTOS (con impuestos), tal como los muestra el listado del ERP, y van en su moneda (`moneda`): los totales se separan por moneda, nunca se suman monedas distintas. Solo lectura.
+
+| | |
+|---|---|
+| Dominio | ventas |
+| Modo | lectura |
+| Generación | angular-graphql |
+| Pantalla | Ventas › Pedidos › Listado de Documentos |
+
+### Entrada
+
+| Parámetro | Tipo | Requerido | Descripción | Default / valores |
+|---|---|---|---|---|
+| `desde` | string | no | Desde esta fecha del pedido (AAAA-MM-DD). Por defecto, 12 meses antes de `hasta` | patrón `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` |
+| `hasta` | string | no | Hasta esta fecha del pedido (AAAA-MM-DD). Por defecto, hoy | patrón `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` |
+| `estado` | string | no | en_curso: aprobados o con despacho parcial; por_aprobar; completados; anulados; todos (sin anulados, salvo incluirAnulados) | default `en_curso`; uno de `en_curso`, `por_aprobar`, `completados`, `anulados`, `todos` |
+| `incluirAnulados` | boolean | no | Con estado "todos", incluir también los anulados | default `false` |
+| `cliente` | string | no | Código, RUT o parte del nombre del cliente (sin importar tildes ni mayúsculas) | largo 2–100 |
+| `conLineas` | boolean | no | Traer las líneas de cada pedido (una consulta por pedido; hasta 200) | default `true` |
+| `soloConPendiente` | boolean | no | Solo pedidos con algo por despachar (requiere conLineas) | default `false` |
+| `limite` | integer | no | Máximo de pedidos a devolver (1-2000) | default `100`; 1–2000 |
+
+### Salida
+
+| Campo | Tipo | Siempre presente | Descripción |
+|---|---|---|---|
+| `desde` | string | sí | — |
+| `hasta` | string | sí | — |
+| `pedidos` | array<object> | sí | Del más nuevo al más viejo |
+| `totalesPorMoneda` | array<object> | sí | Suma de montos BRUTOS por moneda de los pedidos devueltos (nunca se suman monedas distintas) |
+| `totalFilas` | number | sí | Pedidos que pasan los filtros |
+| `limiteAplicado` | boolean | sí | true si había más pedidos que el límite (o que el tope de pedidos con líneas) |
+| `anuladosExcluidos` | number | sí | Cuántos pedidos anulados del período se dejaron fuera |
+| `periodoIncompleto` | boolean | sí | true si se alcanzó el tope de páginas: pueden faltar pedidos |
+| `pedidosSinLineas` | number | sí | Pedidos cuyo detalle no entregó el ERP (`lineasNoDisponibles`). Con `soloConPendiente` igual se devuelven, marcados |
+| `candidatosCliente` | array<object> | no | Si `cliente` calzó con varios: los candidatos; no se listó nada |
+
+### Ejemplo
+
+Pedidos en curso de los últimos 12 meses, con sus líneas.
+
+CLI (agrega `--entorno mock` para probar contra el Defontana simulado):
+
+```bash
+defontana-mcp ventas_listar_pedidos
+defontana-mcp run ventas_listar_pedidos --json '{}'
+```
+
+MCP (`tools/call`):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "ventas_listar_pedidos",
+    "arguments": {}
+  }
+}
+```
+
+## `ventas_pedidos_en_riesgo`
+
+**Pedidos en riesgo de no cumplirse (experimental)**
+
+EXPERIMENTAL. Cruza los pedidos con despacho pendiente con el stock de las bodegas de venta y las OC en camino, artículo por artículo, y dice de cada pedido si está cubierto por stock, cubierto a tiempo por OC, en riesgo (la OC llega después de la fecha comprometida, está vencida o no tiene fecha) o sin cobertura. Úsala para "¿qué pedidos dependen de una compra atrasada?" o "¿qué no voy a poder entregar a tiempo?". El reparto lo hace el código con reglas fijas (van en `reglas`): no lo rehagas. Sin `codigos`, revisa los artículos de los pedidos en curso (hasta 100). Hace varias consultas por artículo: puede tardar. Experimental: todavía no se comparó con un caso real; avisa al usuario y que verifique en Defontana los pedidos críticos. El stock es solo el de las bodegas disponibles para la venta: así lo entrega Defontana en esta consulta. Las bodegas que no cuentan (p. ej. producción) van en `bodegasNoIncluidas`; para su stock usa inventario_informe_inventario. Solo lectura.
+
+| | |
+|---|---|
+| Dominio | ventas |
+| Modo | lectura |
+| Generación | angular-graphql |
+| Pantalla | Ventas › Pedidos › Listado de Documentos |
+
+### Entrada
+
+| Parámetro | Tipo | Requerido | Descripción | Default / valores |
+|---|---|---|---|---|
+| `codigos` | array<string> | no | Artículos a revisar (1 a 100). Sin esto, los de los pedidos en curso | — |
+| `cliente` | string | no | Mostrar solo los pedidos de este cliente (RUT o parte del nombre; el código de cliente no sirve aquí). El reparto igual considera a todos los clientes | largo 2–100 |
+| `soloProblemas` | boolean | no | Solo pedidos en_riesgo o sin_cobertura, y los sin_fecha a los que les falta algo (faltante > 0) | default `false` |
+| `alDia` | string | no | Fecha de corte (AAAA-MM-DD) para juzgar OC vencidas y fechas pasadas. Por defecto, hoy | patrón `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` |
+| `limite` | integer | no | Máximo de filas a devolver (1-2000) | default `300`; 1–2000 |
+
+### Salida
+
+| Campo | Tipo | Siempre presente | Descripción |
+|---|---|---|---|
+| `experimental` | boolean | sí | — |
+| `alDia` | string | sí | — |
+| `reglas` | string | sí | Cómo se repartió el stock y las OC |
+| `advertencias` | array<string> | sí | Lo que el usuario tiene que saber antes de confiar en el resultado |
+| `pedidos` | array<object> | sí | Una fila por pedido y artículo, ordenadas por estado (lo más grave primero) y fecha comprometida |
+| `resumen` | object | sí | Filas por estado, antes de `soloProblemas` y del límite |
+| `articulosRevisados` | number | sí | — |
+| `bodegasNoIncluidas` | array<object> | sí | Bodegas activas que NO están en estos totales (no son de venta, p. ej. producción). Para su stock: inventario_informe_inventario |
+| `limiteAplicado` | boolean | sí | true si quedaron artículos o pedidos sin revisar, o filas sin devolver |
+
+### Ejemplo
+
+Todos los pedidos en curso, con su cobertura.
+
+CLI (agrega `--entorno mock` para probar contra el Defontana simulado):
+
+```bash
+defontana-mcp ventas_pedidos_en_riesgo
+defontana-mcp run ventas_pedidos_en_riesgo --json '{}'
+```
+
+MCP (`tools/call`):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "ventas_pedidos_en_riesgo",
+    "arguments": {}
   }
 }
 ```

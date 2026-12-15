@@ -159,8 +159,10 @@ describe("doctor --verificar-acciones (CLI compilado, --entorno mock)", { timeou
     expect(r.stdout).toContain("entorno: mock");
     expect(r.stdout).toMatch(/^accion\s+esquema\s+filas\s+segundos\s+error$/m);
     expect(r.stdout).toMatch(/^inventario_buscar_productos\s+sí\s+\d+\s+\d+\.\d$/m);
-    // La v1.0 solo registra inventario: las acciones en reserva no se verifican.
-    expect(r.stdout).not.toMatch(/^(ventas|contabilidad|reportes)_/m);
+    // La v1.1 registra inventario y la entrega 2A de Ventas: las acciones en reserva no se verifican.
+    expect(r.stdout).not.toMatch(/^(contabilidad|reportes)_/m);
+    expect(r.stdout).not.toMatch(/^ventas_listar_facturas\b/m);
+    expect(r.stdout).toMatch(/^ventas_pedidos_en_riesgo\s+sí\s+\d+/m);
     expect(r.stdout).toContain(`${registradas.length}/${registradas.length} acciones`);
     sinDatos(r.stdout + r.stderr);
     sinArchivosEnDescargas(path.join(dir, "cli", "descargas"));
@@ -541,8 +543,10 @@ describe("doctor --verificar-acciones --debug: guarda solo la forma, fuera del r
       timeout: 90_000,
     });
     expect(r.stdout).toContain(`${registradas.length}/${registradas.length} acciones`);
-    sinDatos(r.stdout + r.stderr);
     const archivos = archivosDeForma(dirConfig);
+    // La ruta del archivo lleva la hora con milisegundos (`…-150Z.json`): se quita antes de buscar
+    // valores, o un milisegundo que coincida con un número del fixture daría un falso positivo.
+    sinDatos((r.stdout + r.stderr).split(archivos[0] ?? "\0").join("<archivo>"));
     expect(archivos).toHaveLength(1);
     expect(archivos[0]).toMatch(/verificacion[/\\]\d{4}-\d{2}-\d{2}T[\d-]+Z\.json$/);
     expect(r.stderr).toContain(`guardada en ${archivos[0]}`);
@@ -643,7 +647,9 @@ describe("doctor --verificar-acciones --debug: guarda solo la forma, fuera del r
         "Inventario › Artículos",
         "Inventario › Listado de Documentos",
         "Inventario › Mis Informes",
+        "Ventas › Cotizaciones › Listado de Documentos",
         "Ventas › Documentos (o Compras › Documentos)",
+        "Ventas › Pedidos › Listado de Documentos",
       ].sort(),
     );
   });

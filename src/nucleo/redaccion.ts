@@ -92,6 +92,9 @@ const SEGMENTOS_CONOCIDOS = new Set([
   "inventario-bodegas",
   "oc",
   "appsync",
+  // Etapa 2A: módulos del mock de Ventas (`mock/ventas.ts`).
+  "ov",
+  "cotizaciones",
 ]);
 
 /** Dominio registrable del portal real: una subida como `cliente-x.portal.defontana.com` se reduce a `*.defontana.com`. */

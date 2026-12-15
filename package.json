@@ -1,7 +1,7 @@
 {
   "name": "defontana-mcp",
-  "version": "1.0.0",
-  "description": "MCP server + CLI to query Defontana inventory from Claude, Cursor or Codex, no API access needed. Local and read-only. Not affiliated with Defontana.",
+  "version": "1.1.0",
+  "description": "MCP server + CLI to query Defontana inventory and sales from Claude or Cursor, no API access needed. Local and read-only. Not affiliated with Defontana.",
   "mcpName": "io.github.adognunez-a11y/defontana-mcp",
   "license": "MIT",
   "author": "Adolfo Nuñez",
@@ -22,6 +22,8 @@
     "chile",
     "inventario",
     "inventory",
+    "ventas",
+    "sales",
     "playwright",
     "browser-automation",
     "ai-agents",

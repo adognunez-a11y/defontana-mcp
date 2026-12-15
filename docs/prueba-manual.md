@@ -97,6 +97,22 @@ time defontana-mcp inventario_listar_pendientes_recepcion --json '{"codigos":["<
 - [ ] `inventario_listar_pendientes_recepcion`: el saldo por recibir coincide con la OC en Defontana.
 - [ ] Entre navegaciones se nota un ritmo humano (no más de 1 cada 2 s).
 
+### 4-Ventas. Las 4 acciones de la entrega 2A
+
+Usa una parte del nombre de un cliente tuyo y fechas de un mes con cotizaciones y pedidos. Igual que arriba: mira el resultado, **no lo copies**; anota solo si pasó, el tiempo y el número de filas.
+
+```bash
+time defontana-mcp ventas_buscar_clientes --texto "<parte-del-nombre>"
+time defontana-mcp ventas_listar_cotizaciones --desde 2026-09-01 --hasta 2026-09-30
+time defontana-mcp ventas_listar_pedidos --desde 2026-09-01 --hasta 2026-09-30 --estado todos
+time defontana-mcp ventas_pedidos_en_riesgo
+```
+
+- [ ] `ventas_buscar_clientes`: encuentra al cliente; con su RUT exacto devuelve solo ese.
+- [ ] `ventas_listar_cotizaciones`: la **cantidad** coincide con Ventas › Cotizaciones › Listado de Documentos para el mismo rango; los estados y el pedido asociado calzan en dos cotizaciones.
+- [ ] `ventas_listar_pedidos`: la **cantidad** coincide con Ventas › Pedidos › Listado de Documentos; en un pedido con despacho parcial, lo despachado por línea coincide con Defontana. Anota si `fechaPorDefecto` sale `true` en todos.
+- [ ] `ventas_pedidos_en_riesgo` (experimental): si hay algún pedido con despacho pendiente, revisa en Defontana uno `en_riesgo` o `sin_cobertura`: el stock de venta y la OC que lo cubre tienen que calzar. Si no hay ninguno, la respuesta lo dice en `advertencias`.
+
 ## 5. Las acciones por MCP en Claude Code
 
 ```bash
@@ -171,6 +187,10 @@ Fecha: ____________ · Sistema operativo: ____________ · Node: ____________
 | 4d | CLI `inventario_consultar_costos` | | | | |
 | 4e | CLI `inventario_listar_movimientos` | | | | |
 | 4f | CLI `inventario_listar_pendientes_recepcion` | | | | |
+| 4g | CLI `ventas_buscar_clientes` | Pasó (2026-12-11) | 18,3 | 2 | |
+| 4h | CLI `ventas_listar_cotizaciones` | Pasó (2026-12-11) | 21,3 (un mes); 22,7 (90 días) | 54; 169 | Antes falló: `total` llega como texto formateado (corregido) |
+| 4i | CLI `ventas_listar_pedidos` | Pasó (2026-12-11) | 42,1 (un mes); 86,4 (90 días) | 35; 100 (límite) | Antes falló: `total` llega como texto formateado (corregido) |
+| 4j | CLI `ventas_pedidos_en_riesgo` (experimental) | Pasó (2026-12-11) | 20,4 | 0 (no hay pedidos en curso con despacho pendiente) | |
 | 5a | MCP stock y bodegas en Claude Code | | | | |
 | 5b | MCP costos y en camino en Claude Code | | | | |
 | 5c | MCP movimientos en Claude Code | | | | |

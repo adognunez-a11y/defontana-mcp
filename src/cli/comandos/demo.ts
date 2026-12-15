@@ -1,6 +1,6 @@
 /**
  * `demo`: levanta el Defontana SIMULADO (mock en 127.0.0.1), corre las
- * acciones de inventario por el núcleo real (Playwright contra el mock) y
+ * acciones de inventario y de ventas por el núcleo real (Playwright contra el mock) y
  * muestra tablas. Nada de lo que imprime es real: todo sale de `mock/fixtures/`.
  */
 import fs from "node:fs/promises";
@@ -21,6 +21,7 @@ export const EMPRESA_DEMO = "Comercial Ejemplo SpA · 11.111.111-1";
 export const CONSULTAS_DEMO = {
   productos: { texto: "perno" },
   movimientos: { desde: "2026-09-01", hasta: "2026-09-30" },
+  pedidos: { desde: "2026-09-01", hasta: "2026-09-30", soloConPendiente: true },
 } as const;
 
 /** Ruta para mostrar en pantalla sin el usuario ni el temporal ("~/…", "$TMPDIR/…"). */
@@ -84,6 +85,21 @@ interface Movimiento {
   bodegaOrigen?: { nombre: string };
   bodegaDestino?: { nombre: string };
   total?: number;
+}
+interface PedidoVenta {
+  numero: string;
+  fecha?: string;
+  cliente: { nombre?: string };
+  estado: { texto: string };
+  monto: number;
+  moneda: string;
+  porDespachar?: number;
+  lineas?: Array<{ entrega?: string; porDespachar: number }>;
+}
+
+/** Monto de un pedido para la tabla: pesos sin decimales, otras monedas con su código. */
+function montoPedido(monto: number, moneda: string): string {
+  return moneda === "PESO" ? formatoClp(monto) : `${moneda} ${monto.toLocaleString("es-CL", { maximumFractionDigits: 2 })}`;
 }
 
 export async function comandoDemo(op: OpcionesDemo, deps: DepsDemo): Promise<number> {
@@ -216,6 +232,30 @@ export async function comandoDemo(op: OpcionesDemo, deps: DepsDemo): Promise<num
       ),
     );
     if (d5.truncado) out("(resultado truncado)");
+    out();
+
+    const pv = CONSULTAS_DEMO.pedidos;
+    out(`> ventas_listar_pedidos ${JSON.stringify(pv)}`);
+    const r6 = await m.ejecutor.ejecutar("ventas_listar_pedidos", pv);
+    if (r6.estado !== "ok") return fallo(r6);
+    const d6 = r6.datos as { pedidos: PedidoVenta[] };
+    out(`Pedidos de venta de septiembre 2026 con algo por despachar (${d6.pedidos.length}):`);
+    out(
+      tabla(
+        d6.pedidos.map((x) => {
+          const entregas = (x.lineas ?? []).filter((l) => l.porDespachar > 0 && l.entrega).map((l) => l.entrega!).sort();
+          return {
+            Pedido: x.numero,
+            Fecha: x.fecha ?? "",
+            Cliente: x.cliente.nombre ?? "",
+            Estado: x.estado.texto,
+            Monto: montoPedido(x.monto, x.moneda).padStart(11),
+            "Por despachar": String(x.porDespachar ?? "").padStart(5),
+            Entrega: entregas[0] ?? "",
+          };
+        }),
+      ),
+    );
     out();
 
     if (!op.sinCliente) {

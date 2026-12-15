@@ -6,6 +6,37 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-16
+
+Primera entrega de Ventas: cotizaciones, pedidos y clientes, de solo lectura.
+
+### Añadido
+
+- **4 acciones de Ventas, de solo lectura de datos**, con las APIs que la web de Defontana llama en Ventas › Cotizaciones y Ventas › Pedidos (forma en [`docs/ficha-ventas.md`](docs/ficha-ventas.md)):
+  - `ventas_buscar_clientes`: clientes por código, RUT (con o sin puntos) o parte del nombre.
+  - `ventas_listar_cotizaciones`: cotizaciones de un período, con estado, vencimiento, monto y pedido asociado; resumen por estado y totales por moneda.
+  - `ventas_listar_pedidos`: pedidos de venta con cliente, estado y monto, y por línea lo pedido, despachado, facturado, lo pendiente y la fecha de entrega (`fechaPorDefecto` cuando es el mismo día del pedido). Los anulados quedan fuera salvo que se pidan.
+  - `ventas_pedidos_en_riesgo` (**experimental**, issue #1): cruza los pedidos por despachar con el stock de venta y las OC en camino. El reparto va en código, con reglas fijas que se devuelven en cada respuesta.
+- Los montos de ventas se informan brutos y con su moneda; los totales se separan por moneda.
+- Si el cliente pedido calza con varios, las acciones devuelven los candidatos y no eligen.
+- Nunca un "nada pendiente" falso: si el ERP no entrega el detalle de un pedido, `ventas_listar_pedidos` lo devuelve con `lineasNoDisponibles` (y cuenta `pedidosSinLineas`) y `ventas_pedidos_en_riesgo` avisa o, si no llegó ninguno, da error. Los pedidos sin fecha comprometida a los que les falta algo entran en `soloProblemas`, y una fecha de entrega en formato desconocido genera una advertencia.
+- `ventas_listar_cotizaciones` solo deja de paginar antes de tiempo si el servidor respetó el orden por fecha; las cotizaciones sin fecha legible no se incluyen y se cuentan en `filasSinFecha`.
+- Los montos de los listados de cotizaciones y pedidos se leen del texto que muestra cada tabla, con su convención de miles y decimales (coma de miles en cotizaciones, punto de miles y coma decimal en pedidos). Un formato distinto da error en vez de un monto mal leído.
+- Si una API cambia de forma, el error dice qué campo no calzó, qué tipo llegó y el patrón del texto (`$ 9.9,dd`), nunca el valor.
+- Los listados nuevos de Ventas se abren solo por su enlace exacto del menú, nunca por texto (al lado está el listado antiguo con el mismo nombre).
+- `ventas_listar_cotizaciones` con `conLineas`: los artículos de cada cotización (código, descripción, cantidad y total neto de la línea), para preguntas como "¿qué le he cotizado a tal cliente?". Una consulta por cotización, hasta 200.
+- El filtro por `cliente` de `ventas_listar_cotizaciones` compara el código del cliente y, cuando la fila trae el RUT pegado al nombre, el RUT exacto (nunca un prefijo).
+- `ventas_listar_pedidos` devuelve en `documentos` las facturas y prestaciones con que salió cada pedido (folio, tipo y total), para cruzarlas con las cuentas por cobrar y responder "¿qué de lo vendido está pagado?".
+
+### Corregido
+
+- `instalar claude-desktop` mostraba en el diff **todo** el archivo de configuración de Claude Desktop, que también guarda el estado interno de la app (sesiones, cuentas, datos opacos). Solo se ocultaban las claves con nombre de secreto. Ahora muestra solo el cambio de `mcpServers.defontana` (de la entrada anterior, solo `command` y `args`; lo demás como `***`), los nombres de los otros servidores (hasta 20, con los caracteres invisibles escapados) y cuántas claves más hay, sin ningún valor. Si alguna vez pegaste esa salida en algún lado, revisa qué contenía.
+
+### Notas
+
+- **Verificado en una sola cuenta real** (la del autor), por CLI, el 2026-12-11: las 4 acciones de Ventas responden con la forma esperada. `conLineas` de cotizaciones, el filtro por cliente y `documentos` de pedidos se corrieron en esa cuenta el 2026-12-14 y el 2026-12-15, al agregarlos. `ventas_pedidos_en_riesgo` no tuvo un caso real (no había pedidos con despacho pendiente): queda **experimental**.
+- El modo demo muestra también los pedidos de venta ficticios con algo por despachar.
+
 ## [1.0.0] - 2026-11-30
 
 Primera versión publicada.
@@ -46,5 +77,6 @@ Primera versión publicada.
 - **Verificado en una sola cuenta real de Defontana** (la del autor): las 13 acciones responden con la forma esperada en `doctor --verificar-acciones` (2026-11-12). La verificación usa entradas cortas y códigos ficticios, así que no prueba el contenido de los datos ni otras configuraciones de empresa; se buscan personas que la corran en su cuenta.
 - Proyecto independiente: no es un producto oficial de Defontana ni está afiliado a ella.
 
-[Sin publicar]: https://github.com/adognunez-a11y/defontana-mcp/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/adognunez-a11y/defontana-mcp/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/adognunez-a11y/defontana-mcp/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/adognunez-a11y/defontana-mcp/releases/tag/v1.0.0

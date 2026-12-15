@@ -8,8 +8,11 @@
  *   pisar un respaldo existente: si ya hay uno, agrega `-1`, `-2`…).
  * - Preserva los demás servidores y claves; crea el archivo si no existe.
  * - Si el JSON actual es inválido, no toca nada.
- * - El diff impreso enmascara secretos de otros servidores (`mcpServers.*.env`
- *   y claves tipo key/token/secret/pass/auth); lo escrito es el objeto real.
+ * - El diff impreso muestra SOLO `mcpServers.defontana` (con `env` y claves tipo
+ *   key/token/secret/pass/auth enmascaradas). Del resto del archivo (otros
+ *   servidores, estado de la app) solo se cuentan las claves, nunca sus valores:
+ *   Claude Desktop guarda ahí datos internos que no deben salir en pantalla.
+ *   Lo escrito es el objeto real.
  * - Si la ruta es un enlace simbólico, escribe sobre su destino real y conserva
  *   sus permisos (0600 si el archivo es nuevo). La escritura es atómica: un
  *   temporal no predecible (`wx`) y `rename`; ante un fallo se borra el temporal
@@ -128,6 +131,50 @@ export function enmascararSecretos(config: unknown): unknown {
   return visitar(config, []);
 }
 
+/** Cuántos nombres de otros servidores se listan como máximo. */
+export const MAX_NOMBRES = 20;
+
+/**
+ * Escapa como `\uXXXX` los caracteres que `JSON.stringify` deja pasar y un terminal puede
+ * interpretar o reordenar: controles C1 (incluido el CSI de 8 bits), anchos cero y marcas de
+ * dirección de texto. Así el resumen no se puede falsear a la vista.
+ */
+export function sinInvisibles(t: string): string {
+  return t.replace(/[\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+/**
+ * Lo que se muestra antes de escribir: el diff de `mcpServers.defontana` y un resumen del
+ * resto, con los nombres de los otros servidores (hasta MAX_NOMBRES) y la cantidad de otras
+ * claves. Ningún valor fuera de `mcpServers.defontana` aparece en el texto. De esa entrada solo
+ * se ven `command` y `args`; cualquier otro valor (env, url, headers…) va como "***".
+ */
+export function vistaDeCambios(actual: unknown, nueva: Objeto): string {
+  const servidores = (c: unknown): Objeto => (esObjeto(c) && esObjeto(c.mcpServers) ? c.mcpServers : {});
+  const entrada = (c: unknown): string => {
+    const s = servidores(c)[NOMBRE_SERVIDOR];
+    if (s === undefined) return "";
+    const vista = esObjeto(s)
+      ? Object.fromEntries(Object.entries(s).map(([k, v]) => [k, k === "command" || k === "args" ? v : MASCARA]))
+      : MASCARA;
+    return `"${NOMBRE_SERVIDOR}": ${sinInvisibles(aJson(vista))}`
+      .split("\n")
+      .map((l) => `    ${l}`)
+      .join("\n");
+  };
+  const otros = Object.keys(servidores(nueva)).filter((k) => k !== NOMBRE_SERVIDOR);
+  const otrasClaves = Object.keys(nueva).filter((k) => k !== "mcpServers").length;
+  const lineas = [diffLineas(entrada(actual), entrada(nueva)), ""];
+  const nombres = otros.slice(0, MAX_NOMBRES).map((k) => sinInvisibles(JSON.stringify(k)));
+  if (otros.length > MAX_NOMBRES) nombres.push(`y ${otros.length - MAX_NOMBRES} más`);
+  lineas.push(
+    `Sin cambios y sin mostrar: ${otros.length} servidor(es) más en mcpServers` +
+      (otros.length ? ` (${nombres.join(", ")})` : "") +
+      ` y ${otrasClaves} clave(s) más del archivo.`,
+  );
+  return lineas.join("\n");
+}
+
 const PERMISOS_NUEVO = 0o600;
 const ES_WINDOWS = process.platform === "win32";
 
@@ -227,9 +274,9 @@ export async function comandoInstalarClaudeDesktop(op: OpcionesInstalar, deps: D
     return 0;
   }
   out("");
-  out(`Cambios (- se quita, + se agrega; los secretos se muestran como "${MASCARA}"):`);
-  // Solo la VISTA va enmascarada; se escribe `despues` (el objeto real).
-  out(diffLineas(textoAntes === null ? "" : aJson(enmascararSecretos(actual)), aJson(enmascararSecretos(nueva))));
+  out(`Cambio en mcpServers.${NOMBRE_SERVIDOR} (- se quita, + se agrega; los secretos se muestran como "${MASCARA}"):`);
+  // Solo la VISTA va recortada y enmascarada; se escribe `despues` (el objeto real).
+  out(vistaDeCambios(actual, nueva));
   out("");
 
   if (!op.si) {

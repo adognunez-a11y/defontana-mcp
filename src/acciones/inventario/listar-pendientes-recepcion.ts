@@ -14,8 +14,8 @@ import { Fecha, sinStringsNiComentarios } from "../../nucleo/parseo.js";
 import { NumeroApi, TextoApi, fechaCorta, formaInesperada, hostYRuta } from "./buscar-productos.js";
 import { CodigoArticulo } from "./consultar-stock.js";
 
-const HASH_OC = "#/Compras/OrdenCompra/ListadoDocumentosV2";
-const PAGINA = 200;
+export const HASH_OC = "#/Compras/OrdenCompra/ListadoDocumentosV2";
+export const PAGINA_OC = 200;
 const MAX_ARTICULOS = 100;
 /** Tope de páginas por artículo (10.000 líneas). */
 const MAX_PAGINAS_POR_ARTICULO = 50;
@@ -66,7 +66,7 @@ export const esApiOrdenesCompra = (r: RequestCapturada) => {
 export const CONSULTA_PENDIENTES =
   "query Pendientes($articuloId: String!, $fechaHasta: String, $start: Int, $limit: Int, $incluirSaldoCero: Boolean) { getOCsPendientesRecepcionForInventory(articuloId: $articuloId, fechaHasta: $fechaHasta, start: $start, limit: $limit, incluirSaldoCero: $incluirSaldoCero) { total items { fechaRecepcionEsperada serie numeroOC rutProveedor nombreProveedor nombreArticulo unidadMedida cantidadOrdenada cantidadRecibida cantidadDevuelta saldoPorRecibir } } }";
 
-const RespuestaPendientes = z.object({
+export const RespuestaPendientes = z.object({
   getOCsPendientesRecepcionForInventory: z.object({
     total: NumeroApi.nullish(),
     items: z.array(
@@ -134,12 +134,12 @@ export default definirAccion({
     let truncado = false;
 
     articulos: for (const articuloId of [...new Set(codigos)]) {
-      for (let start = 0; ; start += PAGINA) {
+      for (let start = 0; ; start += PAGINA_OC) {
         const r = RespuestaPendientes.safeParse(
           await api.graphql(CONSULTA_PENDIENTES, {
             articuloId,
             start,
-            limit: PAGINA,
+            limit: PAGINA_OC,
             incluirSaldoCero,
             ...(hasta ? { fechaHasta: hasta } : {}),
           }),
@@ -169,8 +169,8 @@ export default definirAccion({
         }
         // Corta con página corta o total alcanzado. Sin total y con página llena, sigue (hallazgo 6),
         // con tope de páginas por artículo (hallazgo 5): si se alcanza, se marca truncado.
-        if (items.length < PAGINA || (total != null && start + items.length >= total)) break;
-        if (start / PAGINA + 1 >= MAX_PAGINAS_POR_ARTICULO) {
+        if (items.length < PAGINA_OC || (total != null && start + items.length >= total)) break;
+        if (start / PAGINA_OC + 1 >= MAX_PAGINAS_POR_ARTICULO) {
           truncado = true;
           break articulos;
         }

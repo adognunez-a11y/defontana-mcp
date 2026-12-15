@@ -13,14 +13,15 @@
  * - `inventario-cl`       → catálogo, costos y documentos de inventario
  * - `inventario-bodegas`  → stock total y por bodega
  * - `oc`                  → órdenes de compra (pendientes de recepción)
+ * - `ov`, `cotizaciones`  → pedidos y cotizaciones de Ventas (etapa 2, `mock/ventas.ts`)
+ *
+ * `getClientes` (Ventas) vive en `inventario-cl`, como en el ERP real.
  */
+import { ErrorConsultaMock, type ResolverCampo, type Variables } from "./consulta.js";
 import { leerFixture } from "./fixtures.js";
+import { CAMPOS_VENTAS, FIRMAS_VENTAS, getClientes, resolversVentas } from "./ventas.js";
 
-export type Variables = Record<string, unknown>;
-type ResolverCampo = (variables: Variables) => unknown;
-
-/** Error de validación de la consulta (el servidor lo devuelve en `errors`). */
-export class ErrorConsultaMock extends Error {}
+export { ErrorConsultaMock, type Variables };
 
 // ------------------------------------------------------------------ fixtures
 
@@ -35,7 +36,7 @@ const costos = () => leerFixture<{ costos: Array<Record<string, unknown> & { IDA
 const documentos = () =>
   leerFixture<{ documentos: Array<Record<string, unknown> & { date: string; folio: number }> }>("inventario/listar-movimientos/documentos.json").documentos;
 const lineasOc = () =>
-  leerFixture<{ lineas: Array<Record<string, unknown> & { IDArticulo: string; saldoPorRecibir: number; fechaRecepcionEsperada: string }> }>(
+  leerFixture<{ lineas: Array<Record<string, unknown> & { IDArticulo: string; saldoPorRecibir: number; fechaRecepcionEsperada: string | null }> }>(
     "inventario/listar-pendientes-recepcion/lineas.json",
   ).lineas;
 
@@ -60,6 +61,7 @@ const FIRMAS: Record<string, RegExp> = {
   getDocInventarioEmpresa: /getDocInventarioEmpresa\(\s*request:\s*\$request\s*\)/,
   getOCsPendientesRecepcionForInventory:
     /getOCsPendientesRecepcionForInventory\(\s*articuloId:\s*\$articuloId,\s*fechaHasta:\s*\$fechaHasta,\s*start:\s*\$start,\s*limit:\s*\$limit,\s*incluirSaldoCero:\s*\$incluirSaldoCero\s*\)/,
+  ...FIRMAS_VENTAS,
 };
 
 /** Campos que la consulta NO puede pedir (no existen en el tipo real). */
@@ -83,6 +85,7 @@ const CAMPOS_REALES: Record<string, readonly string[]> = {
     "total", "items", "fechaRecepcionEsperada", "serie", "numeroOC", "rutProveedor", "nombreProveedor",
     "nombreArticulo", "unidadMedida", "cantidadOrdenada", "cantidadRecibida", "cantidadDevuelta", "saldoPorRecibir",
   ],
+  ...CAMPOS_VENTAS,
 };
 
 /** Campo raíz de la consulta (`query X(...) { campo(...) { ... } }`). */
@@ -197,7 +200,7 @@ function getOCsPendientesRecepcionForInventory(v: Variables) {
   const todas = lineasOc()
     .filter((l) => l.IDArticulo === v.articuloId)
     .filter((l) => v.incluirSaldoCero === true || l.saldoPorRecibir > 0)
-    .filter((l) => !hasta || l.fechaRecepcionEsperada.slice(0, 10) <= hasta)
+    .filter((l) => !hasta || (l.fechaRecepcionEsperada ?? "9999").slice(0, 10) <= hasta)
     .map(({ IDArticulo: _id, ...resto }) => resto);
   return { getOCsPendientesRecepcionForInventory: { total: todas.length, items: todas.slice(start, start + limit) } };
 }
@@ -210,6 +213,7 @@ export const resolversPorCampo: Record<string, Record<string, ResolverCampo>> = 
     getArticulos,
     getCostosArticulos,
     getDocInventarioEmpresa,
+    getClientes,
     checkAccessToInventario: pantalla("checkAccessToInventario", true),
   },
   "inventario-bodegas": {
@@ -225,6 +229,7 @@ export const resolversPorCampo: Record<string, Record<string, ResolverCampo>> = 
     getOCsPendientesRecepcionForInventory,
     queryOrdenesFiltered: pantalla("queryOrdenesFiltered", { items: [], total: 0 }),
   },
+  ...resolversVentas,
 };
 
 /** Resuelve por campo raíz; `null` si el módulo no es de esta familia. Lanza `ErrorConsultaMock` si no calza. */

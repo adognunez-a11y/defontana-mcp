@@ -89,5 +89,8 @@ describe("demo --grabar", () => {
     const { size } = await fs.stat(path.join(destino, videos[0]!));
     expect(size).toBeGreaterThan(0);
     expect(salida.texto).toMatch(/\.webm en /);
-  }, 60_000);
+    // El demo también muestra Ventas: pedidos de septiembre con algo por despachar.
+    expect(salida.texto).toMatch(/> ventas_listar_pedidos /);
+    expect(salida.texto).toMatch(/con algo por despachar \(8\)/);
+  }, 90_000);
 });
